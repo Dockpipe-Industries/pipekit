@@ -39,8 +39,9 @@ The settings consumer uses POST, redirect and GET with session receipts.
 
 The two styles above come from Forms/Controls.pview. The view compiler
 checks the colors and supplies the selected pair to both backends. Native
-follows GNOME color-scheme changes on X11 by default. It falls back to
-light without that setting. Use --theme=light or --theme=dark to override.
+follows the XDG Settings portal on Linux X11. Without an explicit portal
+preference it checks GNOME color-scheme, then defaults to light. Use
+--theme=light or --theme=dark to override both providers.
 
 Import PipeKit.Controls and the generated adapter in the HTML host. Place
 ProfileAdapter.Palette() followed by Filament.Automatic() inside the page
