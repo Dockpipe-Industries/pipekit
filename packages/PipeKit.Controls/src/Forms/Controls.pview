@@ -1,4 +1,22 @@
 // Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+
+style FilamentLight {
+    token paper: color = "#ffffffff";
+    background: paper;
+    text: "#162338ff";
+    focus: "#174ea6ff";
+    control: "#dbeafeff";
+    field: paper;
+    border: "#52647cff";
+}
+style FilamentDark extends FilamentLight {
+    override token paper: color = "#162338ff";
+    override text: "#ffffffff";
+    override focus: "#a8ceffff";
+    override control: "#263e60ff";
+    override border: "#96accaff";
+}
+
 component Action : Button(label: caption, clicked: invoke, secondary: false);
 component AlternateAction : Button(label: caption, clicked: invoke, secondary: true);
 component JumpLink : Link(label: caption, target: destination);

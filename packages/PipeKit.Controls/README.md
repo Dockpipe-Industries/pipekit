@@ -11,7 +11,7 @@ an Updates bool and synchronous void methods with matching argument types.
 
 ```
 use Kit from "PipeKit.Controls/Forms/Controls.pview";
-view Profile(model: Settings) {
+view Profile(model: Settings) theme(light: Kit.FilamentLight, dark: Kit.FilamentDark) {
     Column(id: "profile") {
         Kit.Field(id: "name", caption: "Display name", text: bind model.Name, edit: model.SetName, feedback: "message");
         Kit.Checkbox(id: "news", caption: "Email updates", checked: bind model.Updates, toggle: model.SetUpdates);
@@ -37,8 +37,14 @@ policy. Keep field setters free of irreversible effects because a submit
 delivers the whole draft. The HTML host owns refresh and Back behavior.
 The settings consumer uses POST, redirect and GET with session receipts.
 
-Import PipeKit.Controls in the HTML host. Place Filament.Automatic() in
-the page style element. Filament.Select accepts system, light or dark.
+The two styles above come from Forms/Controls.pview. The view compiler
+checks the colors and supplies the selected pair to both backends. Native
+starts in light mode and accepts --theme=light or --theme=dark.
+
+Import PipeKit.Controls and the generated adapter in the HTML host. Place
+ProfileAdapter.Palette() followed by Filament.Automatic() inside the page
+style element. Filament.Select accepts system, light or dark. Without the
+generated palette the stylesheet falls back to browser system colors.
 The styles require no assets or client runtime. Desktop hosts provide the
 graphics surface, input and font APIs. Hybrid rendering, screen reader
 qualification, IME and mobile platform integration remain open.

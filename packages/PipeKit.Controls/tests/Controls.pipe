@@ -12,6 +12,8 @@ public Class Checks {
         var light = try Filament.Select("light", token);
         var dark = try Filament.Select("dark", token);
         if (automatic != Filament.Automatic() || light == dark ||
+            string.Utf8IndexOf(light, "--light-focus", 0) < 0 ||
+            string.Utf8IndexOf(dark, "--dark-focus", 0) < 0 ||
             string.Utf8IndexOf(automatic, "prefers-color-scheme", 0) < 0 ||
             string.Utf8IndexOf(automatic, ":focus-visible", 0) < 0)
             return Result<void,string>.Failure("missing theme or focus rule");
