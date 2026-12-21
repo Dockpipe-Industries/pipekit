@@ -39,7 +39,7 @@ The settings consumer uses POST, redirect and GET with session receipts.
 
 The two styles above come from Forms/Controls.pview. The view compiler
 checks the colors and supplies the selected pair to both backends. Native
-follows the XDG Settings portal on Linux X11. Without an explicit portal
+follows the XDG Settings portal on Linux Wayland and X11. Without an explicit portal
 preference it checks GNOME color-scheme, then defaults to light. Use
 --theme=light or --theme=dark to override both providers.
 
