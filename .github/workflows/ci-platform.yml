@@ -73,8 +73,10 @@ jobs:
           sdk="$work/sdk"
           manifest="$sdk/share/pipelang-model/sdk-manifest.json"
           prefix="$sdk"
+          compiler="$sdk/bin/pipelang-modelc"
           if [[ "$RUNNER_OS" == Windows ]]; then
             prefix=$(cygpath -aw "$sdk")
+            compiler=$(cygpath -aw "$compiler.exe")
           fi
           "$sdk/bin/pipelang-sdk-tool" verify --prefix "$prefix" --manifest "$manifest" --sha256 "$digest"
 
@@ -90,7 +92,7 @@ jobs:
             index=$((index + 1))
             "$sdk/bin/pipelang-sdk-tool" model-bindings \
               --sdk-prefix "$sdk" --sdk-manifest "$manifest" --sdk-manifest-sha256 "$digest" \
-              --model-compiler "$sdk/bin/pipelang-modelc" --project-root "$PWD/$root" \
+              --model-compiler "$compiler" --project-root "$PWD/$root" \
               --entry "$entry" --namespace packages --output-directory "$work/check-$index"
           done < "$work/sources"
           echo "Verified $target SDK and checked $index package source entries."
