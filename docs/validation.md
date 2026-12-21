@@ -16,7 +16,7 @@ for links, embedded dependencies, case collisions, missing files and invalid
 manifest JSON. It verifies the pinned SDK release, platform archive and
 installed manifest before checking entries under each package's `src/`.
 Use the same commands from [the platform job](../.github/workflows/ci-platform.yml)
-for local qualification. Add installed consumer tests with the first package.
+for local qualification.
 The manual source archive workflow runs qualification first. It never publishes.
 
 Linux and Windows run on x64 and ARM64. macOS runs on ARM64 with Intel on
@@ -32,3 +32,17 @@ PipeKit also rejects common script filenames and inline scripting patterns
 in view and web assets. This lexical check cannot prove rendered output is
 safe. Test final HTML, resource requests and native behavior for each control.
 The shared filename classifier uses tooling on the hosted CI runner only.
+
+## Installed settings consumer
+
+The platform job checks Filament with the pinned release. The managed view
+compiler and signed asset support are in [PipeLang #308](https://github.com/Dockpipe-Industries/pipelang/pull/308).
+Use its [settings workflow](https://github.com/Dockpipe-Industries/pipelang/tree/codex/pipeview-button/examples/pipeview-settings)
+with a clean copy of this package and the matching installed candidate SDK.
+Keep release descriptors and temporary registry keys outside this checkout.
+
+The workflow runs tests/Controls.pipe against an offline install, checks
+theme selection and cancellation, rejects a modified view and builds the
+server from the reviewed lock. Run the separate Xvfb and Chromium tests
+there for actual input. Source CI alone cannot establish those results.
+No release should use the local rehearsal registry or its test identities.

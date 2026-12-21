@@ -1,0 +1,8 @@
+// Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+component Action : Button(label: caption, clicked: invoke, secondary: false);
+component AlternateAction : Button(label: caption, clicked: invoke, secondary: true);
+component JumpLink : Link(label: caption, target: destination);
+
+component Field : TextField(label: caption, value: text, changed: edit, describedBy: feedback, maxLength: 40);
+component Checkbox : Toggle(label: caption, value: checked, changed: toggle);
+component Feedback : Label(value: message);
