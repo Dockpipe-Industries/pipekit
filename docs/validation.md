@@ -43,6 +43,6 @@ Keep release descriptors and temporary registry keys outside this checkout.
 
 The workflow runs tests/Controls.pipe against an offline install, checks
 theme selection and cancellation, rejects a modified view and builds the
-server from the reviewed lock. Run the separate Xvfb and Chromium tests
+server from the reviewed lock. Run the separate Xvfb, isolated Plasma Wayland and Chromium tests
 there for actual input. Source CI alone cannot establish those results.
 No release should use the local rehearsal registry or its test identities.
