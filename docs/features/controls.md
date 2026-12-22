@@ -2,8 +2,15 @@
 
 Use the [Angular Material inventory](https://material.angular.dev/components/categories)
 and [CDK](https://material.angular.dev/cdk/categories) as a checklist of user
-tasks. PipeKit has no Angular dependency. All rows are proposals. No parity or
-browser support has been established.
+tasks. PipeKit has no Angular dependency. The table is a roadmap. No parity or
+general browser support has been established.
+
+[Controls 0.1.0](../../packages/PipeKit.Controls) covers form actions, an
+in-page link to an editor, labelled text, checkboxes and status feedback.
+The settings example exercises Tab and Shift+Tab, keyboard and pointer
+activation, validation and rollback in X11 and script-free Chromium.
+The browser also exercises touch navigation. External navigation, IME,
+assistive technology and mobile OS behavior remain unqualified.
 
 | Area | Reference controls | PipeKit starting point | Decision to test |
 | --- | --- | --- | --- |
