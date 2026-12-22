@@ -10,7 +10,7 @@ and relative path. Use a public model with a Name string, a Message string,
 an Updates bool and synchronous void methods with matching argument types.
 
 ```
-use Kit from "PipeKit.Controls/Forms/Controls.pview";
+use Kit from "PipeKit.Controls/Forms/Controls.pxml";
 view Profile(model: Settings) theme(light: Kit.FilamentLight, dark: Kit.FilamentDark) {
     Column(id: "profile") {
         Kit.Field(id: "name", caption: "Display name", text: bind model.Name, edit: model.SetName, feedback: "message");
@@ -44,7 +44,8 @@ before the root control. Set `light="Kit.FilamentLight"` and
 [paired settings views](https://github.com/Dockpipe-Industries/pipelang/tree/codex/pipeview-button/examples/pipeview-settings)
 exercise the same model, actions and themes through both source formats.
 
-The two styles above come from Forms/Controls.pview. The view compiler
+Both Forms/Controls.pview and Forms/Controls.pxml declare the same styles
+and components. Either view format can import either file. The view compiler
 checks the colors and supplies the selected pair to both backends. Native
 follows the XDG Settings portal on Linux Wayland and X11. Without an explicit portal
 preference it checks GNOME color-scheme, then defaults to light. Use
