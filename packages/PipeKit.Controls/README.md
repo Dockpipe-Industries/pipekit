@@ -37,6 +37,13 @@ policy. Keep field setters free of irreversible effects because a submit
 delivers the whole draft. The HTML host owns refresh and Back behavior.
 The settings consumer uses POST, redirect and GET with session receipts.
 
+An XML consumer imports the same asset with
+`<Use alias="Kit" from="PipeKit.Controls/Forms/Controls.pview"/>`
+before the root control. Set `light="Kit.FilamentLight"` and
+`dark="Kit.FilamentDark"` on View. The
+[paired settings views](https://github.com/Dockpipe-Industries/pipelang/tree/codex/pipeview-button/examples/pipeview-settings)
+exercise the same model, actions and themes through both source formats.
+
 The two styles above come from Forms/Controls.pview. The view compiler
 checks the colors and supplies the selected pair to both backends. Native
 follows the XDG Settings portal on Linux Wayland and X11. Without an explicit portal
