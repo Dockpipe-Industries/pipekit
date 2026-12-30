@@ -1,0 +1,36 @@
+// Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+module PipeKit.Desktop;
+
+extern C {
+    include "KitCanvas.h";
+    opaque KitCanvas;
+    cint KitFloorRatio(cint value, cint pitch);
+    cint KitLeadingOffset(cint value, cint pitch);
+    void KitVisit(Ptr<KitCanvas> canvas, cint row, cint column, cint left, cint top, cint width, cint height);
+}
+
+public Class MatrixGrid {
+    /// <summary>Visit only intersecting cells in a fixed-pitch grid. Return 2 on invalid geometry.</summary>
+    public static cint Render(Ptr<KitCanvas> canvas, cint rows, cint columns,
+        cint pitchX, cint pitchY, cint scrollX, cint scrollY, cint width, cint height) {
+        if (pitchX < 1 || pitchY < 1 || scrollX < 0 || scrollY < 0)
+            return 2;
+        if (rows < 0 || columns < 0 || width < 0 || height < 0)
+            return 2;
+        cint row = KitFloorRatio(scrollY, pitchY);
+        cint first = KitFloorRatio(scrollX, pitchX);
+        cint top = KitLeadingOffset(scrollY, pitchY);
+        while (row < rows && top < height) {
+            cint column = first;
+            cint left = KitLeadingOffset(scrollX, pitchX);
+            while (column < columns && left < width) {
+                KitVisit(canvas, row, column, left, top, pitchX, pitchY);
+                column = column + 1;
+                left = left + pitchX;
+            }
+            row = row + 1;
+            top = top + pitchY;
+        }
+        return 0;
+    }
+}

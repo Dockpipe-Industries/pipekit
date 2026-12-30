@@ -1,0 +1,27 @@
+// Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+module PipeKit.Desktop;
+
+extern C {
+    include "KitCanvas.h";
+    opaque KitCanvas;
+    void KitBox(Ptr<KitCanvas> canvas, float x, float y, float width, float height, float radius, cint ink, float opacity);
+    void KitText(Ptr<KitCanvas> canvas, cint slot, float left, float right, cint ink, cint bold);
+}
+
+public Class LogViewer {
+    /// <summary>Draw one virtual log line with a number, severity stripe and selection accent.</summary>
+    public static cint Render(Ptr<KitCanvas> canvas, float width, float height, float gutter, cint severity, cint selected) {
+        if (severity < 0 || severity > 3 || gutter < 0.0)
+            return 2;
+        if (severity != 0) {
+            KitBox(canvas, 0.0, 0.0, width, height, 0.0, 2, 0.09);
+            KitBox(canvas, 0.0, 0.0, 2.0, height, 0.0, 2, 0.85);
+        }
+        if (selected != 0)
+            KitBox(canvas, 0.0, 0.0, width, height, 0.0, 3, 0.13);
+        if (gutter > 0.0)
+            KitText(canvas, 1, 4.0, gutter - 5.0, 4, 0);
+        KitText(canvas, 0, gutter + 4.0, width, 1, 0);
+        return 0;
+    }
+}

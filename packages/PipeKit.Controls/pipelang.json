@@ -6,8 +6,8 @@
   "publishers": [],
   "package": {
     "name": "PipeKit.Controls",
-    "version": "0.1.0",
-    "description": "Typed PipeView controls for small forms.",
+    "version": "0.1.5",
+    "description": "Typed PipeView forms and native desktop data controls.",
     "authors": [
       "PipeKit contributors"
     ],

@@ -46,3 +46,8 @@ theme selection and cancellation, rejects a modified view and builds the
 server from the reviewed lock. Run the separate Xvfb, isolated Plasma Wayland and Chromium tests
 there for actual input. Source CI alone cannot establish those results.
 No release should use the local rehearsal registry or its test identities.
+
+The six-platform model SDK predates direct C++ emission. The Linux x64 job
+also verifies the pinned interop SDK and emits every Desktop entry separately.
+The generated sources require native host callbacks for linking. Translation
+alone does not establish a host ABI, input or accessibility conformance.

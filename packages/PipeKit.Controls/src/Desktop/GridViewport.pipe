@@ -1,0 +1,89 @@
+// Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+module PipeKit.Desktop;
+
+extern C {
+    include "Frame.h";
+    opaque Frame;
+    cint PVScale(cint value, cint length, cint range);
+    cint PVDifference(cint first, cint second);
+    cint KitFloorRatio(cint value, cint pitch);
+    cint KitLeadingOffset(cint value, cint pitch);
+    void PVClip(Ptr<Frame> frame, cint x, cint y, cint width, cint height);
+    void PVGridBand(Ptr<Frame> frame, cint x, cint y, cint width, cint height, cint role, cint index);
+    void PVGrid(Ptr<Frame> frame, cint rows, cint columns, cint pitch, cint rowHeight, cint horizontal, cint vertical);
+    void PVOffset(Ptr<Frame> frame, cint horizontal, cint vertical);
+}
+
+public Class GridViewport {
+    /// <summary>Arrange the frozen axes, visible bands, data viewport and proportional scroll thumbs.</summary>
+    public static cint Render(Ptr<Frame> frame, cint x, cint y, cint width, cint height,
+        cint rows, cint columns, cint list, cint scrollX, cint scrollY) {
+        if (width <= 127 || height <= 46 || rows < 0 || columns < 0 || rows > 1000000 || columns > 1000000)
+            return 2;
+        cint gutter = 127;
+        cint pitch = 30;
+        if (list != 0) {
+            gutter = 0;
+            pitch = width;
+        }
+        cint left = x + gutter;
+        cint top = y + 38;
+        cint visibleWidth = PVDifference(width, gutter);
+        cint visibleHeight = height + -46;
+        cint total = PVScale(columns, pitch, 1);
+        cint extent = PVScale(rows, 34, 1);
+        cint maximumX = PVDifference(total, visibleWidth);
+        cint maximumY = PVDifference(extent, visibleHeight);
+        cint dx = scrollX;
+        cint dy = scrollY;
+        if (dx > maximumX)
+            dx = maximumX;
+        if (dy > maximumY)
+            dy = maximumY;
+        if (dx < 0)
+            dx = 0;
+        if (dy < 0)
+            dy = 0;
+        PVOffset(frame, dx, dy);
+        PVGridBand(frame, x, y, width, height, 0, 0);
+        if (list == 0) {
+            PVClip(frame, left, y, visibleWidth, 38);
+            cint column = KitFloorRatio(dx, pitch);
+            cint start = KitLeadingOffset(dx, pitch);
+            while (column < columns && start < visibleWidth) {
+                PVGridBand(frame, left + start, y, pitch, 38, 1, column);
+                column = column + 1;
+                start = start + pitch;
+            }
+        }
+        PVClip(frame, x, top, width, visibleHeight);
+        cint row = KitFloorRatio(dy, 34);
+        cint offset = KitLeadingOffset(dy, 34);
+        while (row < rows && offset < visibleHeight) {
+            PVGridBand(frame, x, top + offset, width, 34, 2, row);
+            row = row + 1;
+            offset = offset + 34;
+        }
+        PVClip(frame, left, top, visibleWidth, visibleHeight);
+        PVGrid(frame, rows, columns, pitch, 34, dx, dy);
+        PVClip(frame, x, y, width, height);
+        if (total > visibleWidth) {
+            cint track = width + -10;
+            cint thumb = PVScale(visibleWidth, track, total);
+            cint position = PVScale(dx, track, total);
+            if (thumb < 6)
+                thumb = 6;
+            PVGridBand(frame, x + 5 + position, y + height + -6, thumb, 6, 4, 0);
+        }
+        if (extent > visibleHeight) {
+            cint length = PVScale(visibleHeight, visibleHeight, extent);
+            cint distance = PVScale(dy, visibleHeight, extent);
+            if (length < 4)
+                length = 4;
+            PVGridBand(frame, x + width + -4, top + distance, 4, length, 4, 0);
+        }
+        if (rows == 0)
+            PVGridBand(frame, x, top, width, 38, 5, 0);
+        return 0;
+    }
+}

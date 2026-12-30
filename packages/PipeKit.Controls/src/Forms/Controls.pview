@@ -17,6 +17,24 @@ style FilamentDark extends FilamentLight {
     override border: "#96accaff";
 }
 
+style DesktopLight {
+    background: "#f3f6faff";
+    text: "#182039ff";
+    focus: "#275fd0ff";
+    control: "#ffffffff";
+    field: "#ffffffff";
+    border: "#aab7ccff";
+}
+
+style DesktopDark {
+    background: "#101622ff";
+    text: "#f0f5ffff";
+    focus: "#93beffff";
+    control: "#243046ff";
+    field: "#181f2dff";
+    border: "#43516aff";
+}
+
 component Action : Button(label: caption, clicked: invoke, secondary: false);
 component AlternateAction : Button(label: caption, clicked: invoke, secondary: true);
 component JumpLink : Link(label: caption, target: destination);
