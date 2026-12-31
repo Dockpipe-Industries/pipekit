@@ -17,6 +17,8 @@ public Class MatrixGrid {
             return 2;
         if (rows < 0 || columns < 0 || width < 0 || height < 0)
             return 2;
+        if (width == 0 || height == 0)
+            return 0;
         cint row = KitFloorRatio(scrollY, pitchY);
         cint first = KitFloorRatio(scrollX, pitchX);
         cint top = KitLeadingOffset(scrollY, pitchY);

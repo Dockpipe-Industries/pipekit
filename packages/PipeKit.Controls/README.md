@@ -105,6 +105,7 @@ For a native SDK check, run the following from the package directory using
 the installed SDK, its matching target and a new output directory.
 
 ```sh
+set -e
 for file in src/Desktop/*.pipe; do
     control=$(basename "$file" .pipe)
     "$SDK/share/pipelang-model/native-application/pipelang-objectc" \
@@ -113,3 +114,8 @@ for file in src/Desktop/*.pipe; do
         --profile release --output "$OUT/$control.cpp"
 done
 ```
+
+An empty viewport visits no cells. Minimum scrollbar sizes are clamped to
+the available track, including when only a single logical pixel is visible.
+A negative mark means missing status. List captions and selection remain
+visible for those rows.

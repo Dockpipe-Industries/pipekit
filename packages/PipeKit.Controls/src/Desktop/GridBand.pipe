@@ -27,15 +27,15 @@ public Class GridBand {
             if (list == 0)
                 KitCaption(canvas, 0, 12.0, 10.0, 109.0, 12, 1, 23, 0);
         } else if (part == 3) {
-            if (mark < 0) {
-                KitBox(canvas, 11.0, 16.0, 9.0, 2.0, 1.0, 5, 1.0);
-                return 0;
-            }
             if (list != 0) {
                 if (hover != 0 || selected != 0)
                     KitBox(canvas, 0.0, 0.0, width, height, 0.0, 3, 0.13);
                 KitCaption(canvas, 0, 58.0, 10.0, 125.0, 13, 0, 4, 0);
                 KitCaption(canvas, 1, 190.0, 10.0, width - 194.0, 13, 1, 1, 0);
+            }
+            if (mark < 0) {
+                KitBox(canvas, 11.0, 16.0, 9.0, 2.0, 1.0, 5, 1.0);
+                return 0;
             }
             KitMark(canvas, 3, 5, mark, hover, selected);
         } else if (part == 4) {

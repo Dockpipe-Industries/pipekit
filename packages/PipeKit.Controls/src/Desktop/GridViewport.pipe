@@ -70,16 +70,20 @@ public Class GridViewport {
         if (total > visibleWidth) {
             cint track = width + -10;
             cint thumb = PVScale(visibleWidth, track, total);
-            cint position = PVScale(dx, track, total);
             if (thumb < 6)
                 thumb = 6;
+            cint travel = PVDifference(track, thumb);
+            cint position = PVScale(dx, travel, maximumX);
             PVGridBand(frame, x + 5 + position, y + height + -6, thumb, 6, 4, 0);
         }
         if (extent > visibleHeight) {
             cint length = PVScale(visibleHeight, visibleHeight, extent);
-            cint distance = PVScale(dy, visibleHeight, extent);
             if (length < 4)
                 length = 4;
+            if (length > visibleHeight)
+                length = visibleHeight;
+            cint verticalTravel = PVDifference(visibleHeight, length);
+            cint distance = PVScale(dy, verticalTravel, maximumY);
             PVGridBand(frame, x + width + -4, top + distance, 4, length, 4, 0);
         }
         if (rows == 0)
