@@ -119,3 +119,44 @@ jobs:
               --profile release --output "$output/$control.cpp"
             test -s "$output/$control.cpp"
           done
+
+      - name: Exercise virtual canvas geometry and gesture ownership
+        if: inputs.runner == 'ubuntu-24.04'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v llc-18 >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y llvm-18
+          fi
+          root=$PWD/packages/PipeKit.Controls
+          work=$(mktemp -d "$RUNNER_TEMP/canvas.XXXXXXXX")
+          cd "$work"
+          revision=e25c0648d9012563111c68e0df4329826d5862bb
+          base="https://github.com/Dockpipe-Industries/pipelang/releases/download/sdk-dev-$revision"
+          curl -fsSL --retry 3 "$base/pipelang-sdk-linux-x64.tar.gz" -o sdk.tar.gz
+          echo 'a43ca5b5d48034f85d75664283a6c115da73dbe6f1f578f3b69fb0d9e80edfd9  sdk.tar.gz' | sha256sum -c -
+          tar -xzf sdk.tar.gz sdk
+          sdk/bin/pipelang-sdk-tool verify --prefix "$work/sdk" \
+            --manifest "$work/sdk/share/pipelang-model/sdk-manifest.json" \
+            --sha256 b9fb9e1f36b1ed4f991fc5232aa090bd919f7ee39ef982ed26d89bbd269a8927
+
+          # Reuse the upstream toolchain staging procedure for this host.
+          scripts="https://raw.githubusercontent.com/Dockpipe-Industries/pipelang/$revision/workflows/native.debug/assets/scripts"
+          curl -fsSL --retry 3 "$scripts/stage-runtime-sdk.sh" -o stage.sh
+          echo '1df23a27fb7eeb0b01532a889ca767f4674a1f6e0afb7ad008593b2e42b75526  stage.sh' | sha256sum -c -
+          command -v c++ > compiler
+          runtime=$work/sdk/share/pipelang-model/native-application
+          bash stage.sh "$runtime/pipelang-objectc" "$runtime/libpipelang_native_app_runtime.a" \
+            "$work/link" compiler "$work/sdk/bin/pipelang-sdk-tool"
+
+          mkdir -p project/src
+          cp "$root/src/CanvasAxis.pipe" "$root/src/CanvasGesture.pipe" "$root/tests/CanvasTests.pipe" project/src/
+          sdk/bin/pipelang build --project-root "$work/project" --project-entry CanvasTests.pipe \
+            --entry CanvasTests.Checks.Run --target linux-x64 --profile release \
+            --link-sdk "$work/link" --link-sdk-sha256 "$(cat link/link-sdk.sha256)" \
+            --llc "$(command -v llc-18)" --linker /usr/bin/ld --output "$work/canvas"
+          /usr/bin/time -f 'elapsed=%e peak_KiB=%M' ./canvas
+          status=0
+          ./canvas --cancel || status=$?
+          test "$status" -eq 2

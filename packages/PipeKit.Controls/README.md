@@ -125,3 +125,11 @@ An empty viewport visits no cells. Minimum scrollbar sizes are clamped to
 the available track, including when only a single logical pixel is visible.
 A negative mark means missing status. List captions and selection remain
 visible for those rows.
+
+## Managed canvas development
+
+Import `PipeKit.Controls` to use the development-only `CanvasAxis` and
+`CanvasGesture` types. See the [consumer guide](../../docs/features/consumer.md)
+and [canvas contract](../../docs/features/canvas.md). These are additive
+unreleased APIs. Keep existing releases immutable and assign the next source
+version before publishing. Do not upgrade an existing lock to a local graph.
