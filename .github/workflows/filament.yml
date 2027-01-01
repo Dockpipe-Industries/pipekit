@@ -127,12 +127,19 @@ jobs:
           uname -sm
           c++ --version
           pkg-config --modversion cairo sdl2
-          read -r -a flags <<< "$(pkg-config --cflags --libs-only-L cairo sdl2)"
           if [[ -n "${GRAPHICS_PREFIX:-}" ]]; then
-            flags+=("-Wl,-rpath,$GRAPHICS_PREFIX/lib")
+            # Use the isolated prefix directly. Only the two public headers
+            # and dynamic libraries are needed for this portable consumer.
+            includes=("-I$GRAPHICS_PREFIX/include" "-I$GRAPHICS_PREFIX/include/SDL2")
+            libraries=("-L$GRAPHICS_PREFIX/lib" "-Wl,-rpath,$GRAPHICS_PREFIX/lib")
+          else
+            cflags=$(pkg-config --cflags cairo sdl2)
+            linkflags=$(pkg-config --libs-only-L cairo sdl2)
+            read -r -a includes <<< "$cflags"
+            read -r -a libraries <<< "$linkflags"
           fi
           common=(-std=c++20 -DPIPELANG_FORM_PORTABLE -DPIPELANG_C_INTEROP_ULONG_OWNER -DNOMINMAX -Iinclude -Iforms)
-          c++ "${common[@]}" -c Draw.cpp Frames.cpp "${flags[@]}"
+          c++ "${common[@]}" -c Draw.cpp Frames.cpp "${includes[@]}"
           for family in Filament Desktop; do
             for version in before after; do
               dir="frames/$family/$version"
@@ -158,8 +165,8 @@ jobs:
                   }' | ./viewc | jq -ej 'select(.ok) | .header' > "$dir/$format.hpp"
               done
               cmp "$dir/pview.hpp" "$dir/pxml.hpp"
-              c++ "${common[@]}" -I. -DPIPELANG_NATIVE_FORM_MAIN -x c++ "$dir/pview.hpp" \
-                -x none Draw.o Frames.o "${flags[@]}" -lcairo -lSDL2 -o "$dir/capture"
+              c++ "${common[@]}" "${includes[@]}" -I. -DPIPELANG_NATIVE_FORM_MAIN -x c++ "$dir/pview.hpp" \
+                -x none Draw.o Frames.o "${libraries[@]}" -lcairo -lSDL2 -o "$dir/capture"
               for theme in light dark; do
                 mkdir "$dir/$theme"
                 (cd "$dir/$theme" && ../capture "--theme=$theme")
