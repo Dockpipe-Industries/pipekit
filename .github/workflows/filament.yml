@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
           repository: Dockpipe-Industries/pipelang
-          ref: f16ef50e238cea1bcb41b63c082a15b8af802fd2
+          ref: 87f81799d01e54ee40a200b711eca1290fe2d9bc
           path: language
       - name: Export the native painter and settings model with the pinned SDK
         shell: bash
