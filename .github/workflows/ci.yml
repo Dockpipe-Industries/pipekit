@@ -62,11 +62,20 @@ jobs:
           ' > "$RUNNER_TEMP/agent-paths"
           while IFS= read -r path; do
             git ls-files --error-unmatch -- "$path" >/dev/null
-            test -f "$path" && test -s "$path" && test ! -L "$path" || {
+            if [[ ! -f "$path" || ! -s "$path" || -L "$path" ]]; then
               echo "Expected a nonempty guidance document at $path" >&2
               exit 1
-            }
+            fi
           done < "$RUNNER_TEMP/agent-paths"
+      - name: Keep local package overrides out of reviewed inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files -z -- ':(icase,glob)**/pipelang.local.json' > "$RUNNER_TEMP/local-selections"
+          if [[ -s "$RUNNER_TEMP/local-selections" ]]; then
+            echo "Remove tracked pipelang.local.json files. Local package overrides belong on developer machines." >&2
+            exit 1
+          fi
       - name: Reject client scripting in view sources and assets
         shell: bash
         run: |

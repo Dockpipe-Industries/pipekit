@@ -51,7 +51,8 @@ updates sample a million by a million logical grid without allocating cells.
 At 1920 × 1080 and pitches 16 × 24 it admits at most 121 × 46 candidate
 cells. It checks rejection, edge clamping, zoom, snap, fractional scaling,
 keyboard reveal, competing pointers, reverse selection and cancellation.
-Process time includes startup and does not measure frame latency.
+The timed batch runs the executable 100 times. Process time includes startup
+and does not measure frame latency. Peak RSS includes the supervising shell.
 
 | Surface | Available | Remaining work |
 | --- | --- | --- |

@@ -156,7 +156,12 @@ jobs:
             --entry CanvasTests.Checks.Run --target linux-x64 --profile release \
             --link-sdk "$work/link" --link-sdk-sha256 "$(cat link/link-sdk.sha256)" \
             --llc "$(command -v llc-18)" --linker /usr/bin/ld --output "$work/canvas"
-          /usr/bin/time -f 'elapsed=%e peak_KiB=%M' ./canvas
+          # Include process startup. A single run is shorter than the timer resolution.
+          /usr/bin/time -f 'runs=100 elapsed=%e peak_KiB=%M' bash -ec '
+            for ((run = 0; run < 100; ++run)); do
+              ./canvas
+            done
+          '
           status=0
           ./canvas --cancel || status=$?
           test "$status" -eq 2
