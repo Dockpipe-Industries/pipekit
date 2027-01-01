@@ -91,8 +91,24 @@ jobs:
           msystem: UCRT64
           install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cairo mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-pkgconf
           path-type: inherit
-      - name: Install native graphics libraries on macOS
-        if: runner.os == 'macOS'
+      - name: Install prebuilt Intel macOS graphics libraries
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          url=https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-1
+          curl -fsSL --retry 3 "$url/micromamba-osx-64" -o micromamba
+          echo '0d6a447ffb45a422089b10da0ee284a975e3c511e8445d561ce527626c542324  micromamba' | shasum -a 256 -c -
+          chmod +x micromamba
+          prefix="$RUNNER_TEMP/graphics"
+          MAMBA_ROOT_PREFIX="$RUNNER_TEMP/mamba" ./micromamba create --yes --no-rc \
+            --prefix "$prefix" --override-channels -c conda-forge 'cairo=1.18' 'sdl2=2' pkg-config
+          echo "$prefix/bin" >> "$GITHUB_PATH"
+          echo "PKG_CONFIG_PATH=$prefix/lib/pkgconfig" >> "$GITHUB_ENV"
+          echo "GRAPHICS_PREFIX=$prefix" >> "$GITHUB_ENV"
+      - name: Install native graphics libraries on Apple Silicon
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
         run: brew install cairo sdl2 pkgconf
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -112,6 +128,9 @@ jobs:
           c++ --version
           pkg-config --modversion cairo sdl2
           read -r -a flags <<< "$(pkg-config --cflags --libs-only-L cairo sdl2)"
+          if [[ -n "${GRAPHICS_PREFIX:-}" ]]; then
+            flags+=("-Wl,-rpath,$GRAPHICS_PREFIX/lib")
+          fi
           common=(-std=c++20 -DPIPELANG_FORM_PORTABLE -DPIPELANG_C_INTEROP_ULONG_OWNER -DNOMINMAX -Iinclude -Iforms)
           c++ "${common[@]}" -c Draw.cpp Frames.cpp "${flags[@]}"
           for family in Filament Desktop; do
