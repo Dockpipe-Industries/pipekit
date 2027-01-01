@@ -47,6 +47,9 @@ jobs:
           "$compiler" --source "$PWD/inputs/forms/Draw.pipe" --entry PipeView.NativeForms.Draw.Paint \
             --target linux-x64 --c-interop-emit-cxx --c-interop-symbol paint_form \
             --profile release --output "$PWD/inputs/Draw.cpp"
+          "$compiler" --source "$PWD/inputs/forms/Input.pipe" --entry PipeView.NativeForms.Input.Apply \
+            --target linux-x64 --c-interop-emit-cxx --c-interop-symbol form_input \
+            --profile release --output "$PWD/inputs/Input.cpp"
           "$compiler" --source "$PWD/packages/PipeKit.Controls/tests/FilamentFrames.pipe" \
             --entry PipeKit.Tests.FilamentFrames.Run --target linux-x64 --c-interop-emit-cxx \
             --c-interop-symbol pipelang_wayland_run --profile release --output "$PWD/inputs/Frames.cpp"
@@ -122,7 +125,8 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$RUNNER_OS" == Windows ]]; then
-            export PATH="$(cygpath -u "$MSYS_ROOT")/ucrt64/bin:$PATH"
+            msys_path=$(cygpath -u "$MSYS_ROOT")
+            export PATH="$msys_path/ucrt64/bin:$PATH"
           fi
           uname -sm
           c++ --version
@@ -139,7 +143,7 @@ jobs:
             read -r -a libraries <<< "$linkflags"
           fi
           common=(-std=c++20 -DPIPELANG_FORM_PORTABLE -DPIPELANG_C_INTEROP_ULONG_OWNER -DNOMINMAX -Iinclude -Iforms)
-          c++ "${common[@]}" -c Draw.cpp Frames.cpp "${includes[@]}"
+          c++ "${common[@]}" -c Draw.cpp Input.cpp Frames.cpp "${includes[@]}"
           for family in Filament Desktop; do
             for version in before after; do
               dir="frames/$family/$version"
@@ -166,7 +170,7 @@ jobs:
               done
               cmp "$dir/pview.hpp" "$dir/pxml.hpp"
               c++ "${common[@]}" "${includes[@]}" -I. -DPIPELANG_NATIVE_FORM_MAIN -x c++ "$dir/pview.hpp" \
-                -x none Draw.o Frames.o "${libraries[@]}" -lcairo -lSDL2 -o "$dir/capture"
+                -x none Draw.o Input.o Frames.o "${libraries[@]}" -lcairo -lSDL2 -o "$dir/capture"
               for theme in light dark; do
                 mkdir "$dir/$theme"
                 (cd "$dir/$theme" && ../capture "--theme=$theme")

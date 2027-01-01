@@ -78,7 +78,10 @@ compares both generations on the same machine at 380 and 900 pixels in
 light and dark appearances for Filament and Desktop. Inspect the per-host
 PNG artifacts for rendering defects. Same-host equality does not assert
 that different operating systems rasterize fonts identically. The test
-covers the form surface, excluding the window manager and user input.
+drives the native PipeView input function before painting. It checks Tab,
+reverse traversal, jump-link focus restoration, and a press followed by
+focus loss and release. This is deterministic host input, excluding the
+window manager, OS event transport and physical input devices.
 
 Replace the pinned candidate compiler with its released SDK after the
 PipeLang stack lands. Keep the inline baseline pinned for regression checks.

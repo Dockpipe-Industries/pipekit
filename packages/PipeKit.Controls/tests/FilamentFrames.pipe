@@ -4,6 +4,30 @@ module PipeKit.Tests;
 extern C {
     include "Window.h";
     opaque PipeViewForm;
+    layout FormState(20, 4) {
+        cint focus = 0;
+        cint pressed = 4;
+        cint dark = 8;
+        cint height = 12;
+        cint scroll = 16;
+    }
+    constant cint FormBlur;
+    constant cint FormTab;
+    constant cint FormEnter;
+    constant cint FormDown;
+    constant cint FormUp;
+    cint FormLeft(cint index, cint width);
+    cint FormLine(cint index, cint width);
+    cint form_input(culong owner,
+        Ptr<PipeViewForm> form,
+        Ref<FormState> state,
+        cint action,
+        culong symbol,
+        cint shift,
+        cint x,
+        cint y,
+        cint width,
+        cint rowHeight);
     opaque cairo_surface_t;
     enum cairo_format_t;
     enum cairo_status_t;
@@ -22,9 +46,40 @@ extern C {
 public Class FilamentFrames {
     /// <summary>Capture the native form painter before desktop compositing.</summary>
     /// <param name="form">Settings form supplied by the generated portable adapter.</param>
-    /// <returns>Zero when both layouts were painted and saved successfully.</returns>
+    /// <returns>Zero when traversal, focus restoration, pointer cancellation and both captures succeed.</returns>
     public static cint Run(Ptr<PipeViewForm> form) {
         culong owner = FormOwner();
+        FormState state = zeroed();
+        state.focus = -1;
+        state.pressed = -1;
+        state.height = 720;
+        culong key = toCULong(toCUInt(0));
+
+        // Skip the heading. Reverse traversal wraps to the link, which restores field focus.
+        cint forward = form_input(owner, form, addressOf(state), FormTab, key, 0, 0, 0, 380, 72);
+        if (forward != 1 || state.focus != 1)
+            return 10;
+        cint reverse = form_input(owner, form, addressOf(state), FormTab, key, 1, 0, 0, 380, 72);
+        if (reverse != 1 || state.focus != 8)
+            return 11;
+        cint jump = form_input(owner, form, addressOf(state), FormEnter, key, 0, 0, 0, 380, 72);
+        if (jump != 1 || state.focus != 1)
+            return 12;
+
+        // A pointer release after focus loss must not invoke the primary action.
+        cint left = FormLeft(5, 900);
+        cint x = left + 5;
+        cint line = FormLine(5, 900);
+        cint y = line * 72 + 32;
+        cint down = form_input(owner, form, addressOf(state), FormDown, key, 0, x, y, 900, 72);
+        if (down != 1 || state.focus != 5 || state.pressed != 5)
+            return 13;
+        cint blur = form_input(owner, form, addressOf(state), FormBlur, key, 0, 0, 0, 900, 72);
+        if (blur != 1 || state.focus != -1 || state.pressed != -1)
+            return 14;
+        cint up = form_input(owner, form, addressOf(state), FormUp, key, 0, x, y, 900, 72);
+        if (up != 0 || state.focus != -1 || state.pressed != -1)
+            return 15;
         using (Ptr<cairo_surface_t> narrow = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 380, 720)) {
             cint painted = paint_form(owner, narrow, form, 380, 1, 72, 0, 720);
             if (painted != 0)
