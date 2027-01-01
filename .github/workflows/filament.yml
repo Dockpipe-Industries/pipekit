@@ -85,6 +85,7 @@ jobs:
           fi
       - name: Install native graphics libraries on Windows
         if: runner.os == 'Windows'
+        id: graphics
         uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
         with:
           msystem: UCRT64
@@ -99,9 +100,14 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libcairo2-dev libsdl2-dev
       - name: Compare both formats, palette families, appearances and widths
-        shell: ${{ runner.os == 'Windows' && 'msys2 {0}' || 'bash' }}
+        shell: bash
+        env:
+          MSYS_ROOT: ${{ steps.graphics.outputs.msys2-location }}
         run: |
           set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            export PATH="$(cygpath -u "$MSYS_ROOT")/ucrt64/bin:$PATH"
+          fi
           uname -sm
           c++ --version
           pkg-config --modversion cairo sdl2
