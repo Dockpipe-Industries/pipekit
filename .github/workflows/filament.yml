@@ -1,0 +1,161 @@
+name: Native Filament parity
+on:
+  pull_request:
+    paths:
+      - packages/PipeKit.Controls/src/Forms/**
+      - packages/PipeKit.Controls/tests/FilamentFrames.pipe
+      - .github/workflows/filament.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: filament-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: 9618e7184beaa65b80ba944f316c6a0e1b5bd579
+          path: inline
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          repository: Dockpipe-Industries/pipelang
+          ref: f16ef50e238cea1bcb41b63c082a15b8af802fd2
+          path: language
+      - name: Export the native painter and settings model with the pinned SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://github.com/Dockpipe-Industries/pipelang/releases/download/sdk-dev-e25c0648d9012563111c68e0df4329826d5862bb
+          curl -fsSL --retry 3 "$base/pipelang-sdk-linux-x64.tar.gz" -o sdk.tar.gz
+          echo 'a43ca5b5d48034f85d75664283a6c115da73dbe6f1f578f3b69fb0d9e80edfd9  sdk.tar.gz' | sha256sum -c -
+          tar -xzf sdk.tar.gz sdk
+          mkdir inputs
+          cp -R inline/packages/PipeKit.Controls/src/Forms inputs/before
+          cp -R packages/PipeKit.Controls/src/Forms inputs/after
+          cp language/examples/pipeview-settings/Settings.* inputs/
+          cp -R language/sdk/pipeview/model/native/{include,forms} inputs/
+          compiler="$PWD/sdk/share/pipelang-model/native-application/pipelang-objectc"
+          "$compiler" --source "$PWD/inputs/forms/Draw.pipe" --entry PipeView.NativeForms.Draw.Paint \
+            --target linux-x64 --c-interop-emit-cxx --c-interop-symbol paint_form \
+            --profile release --output "$PWD/inputs/Draw.cpp"
+          "$compiler" --source "$PWD/packages/PipeKit.Controls/tests/FilamentFrames.pipe" \
+            --entry PipeKit.Tests.FilamentFrames.Run --target linux-x64 --c-interop-emit-cxx \
+            --c-interop-symbol pipelang_wayland_run --profile release --output "$PWD/inputs/Frames.cpp"
+          jq -n --rawfile source inputs/Settings.pipe \
+            '{protocol:"pipelang.native-model.v1", namespace:"settings_app", source:$source}' |
+            sdk/bin/pipelang-modelc > inputs/model.json
+          jq -ej 'select(.ok) | .header' inputs/model.json > inputs/Model.hpp
+          cp -R language/src/native/{lexer,model-view-compiler,third_party} inputs/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: native-inputs
+          path: inputs
+          if-no-files-found: error
+  compare:
+    needs: export
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2022, macos-26, macos-26-intel, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: native-inputs
+      - name: Build the native view compiler on this host
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S model-view-compiler -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release --parallel 2
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            cp build/Release/pipelang-model-viewc.exe viewc.exe
+          else
+            cp build/pipelang-model-viewc viewc
+          fi
+      - name: Install native graphics libraries on Windows
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cairo mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-pkgconf
+          path-type: inherit
+      - name: Install native graphics libraries on macOS
+        if: runner.os == 'macOS'
+        run: brew install cairo sdl2 pkgconf
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+      - name: Install native graphics libraries on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libcairo2-dev libsdl2-dev
+      - name: Compare both formats, palette families, appearances and widths
+        shell: ${{ runner.os == 'Windows' && 'msys2 {0}' || 'bash' }}
+        run: |
+          set -euo pipefail
+          uname -sm
+          c++ --version
+          pkg-config --modversion cairo sdl2
+          read -r -a flags <<< "$(pkg-config --cflags --libs-only-L cairo sdl2)"
+          common=(-std=c++20 -DPIPELANG_FORM_PORTABLE -DPIPELANG_C_INTEROP_ULONG_OWNER -DNOMINMAX -Iinclude -Iforms)
+          c++ "${common[@]}" -c Draw.cpp Frames.cpp "${flags[@]}"
+          for family in Filament Desktop; do
+            for version in before after; do
+              dir="frames/$family/$version"
+              mkdir -p "$dir"
+              sheet=empty.pstyle
+              touch "$sheet"
+              if [[ "$version" == after ]]; then
+                sheet=after/Filament.pstyle
+              fi
+              for format in pview pxml; do
+                library=Controls.pxml
+                if [[ "$format" == pxml ]]; then
+                  library=Controls.pview
+                fi
+                jq -n --slurpfile model model.json --rawfile source "Settings.$format" \
+                  --arg format "$format" --arg family "$family" --arg library "$library" \
+                  --rawfile controls "$version/$library" --rawfile sheet "$sheet" '{
+                    protocol:"pipelang.native-model-view.v1", namespace:"settings_app",
+                    model_header:"Model.hpp", model_manifest:$model[0].manifest, backend:"native",
+                    source:($source | gsub("Filament"; $family)), source_format:$format,
+                    components:({("PipeKit.Controls/Forms/" + $library):$controls} +
+                      (if $sheet == "" then {} else {"PipeKit.Controls/Forms/Filament.pstyle":$sheet} end))
+                  }' | ./viewc | jq -ej 'select(.ok) | .header' > "$dir/$format.hpp"
+              done
+              cmp "$dir/pview.hpp" "$dir/pxml.hpp"
+              c++ "${common[@]}" -I. -DPIPELANG_NATIVE_FORM_MAIN -x c++ "$dir/pview.hpp" \
+                -x none Draw.o Frames.o "${flags[@]}" -lcairo -lSDL2 -o "$dir/capture"
+              for theme in light dark; do
+                mkdir "$dir/$theme"
+                (cd "$dir/$theme" && ../capture "--theme=$theme")
+              done
+            done
+            cmp "frames/$family/before/pview.hpp" "frames/$family/after/pview.hpp"
+            for width in narrow wide; do
+              if cmp -s "frames/$family/after/light/$width.png" "frames/$family/after/dark/$width.png"; then
+                echo 'Appearance selection had no effect' >&2
+                exit 1
+              fi
+              for theme in light dark; do
+                test -s "frames/$family/after/$theme/$width.png"
+                cmp "frames/$family/before/$theme/$width.png" "frames/$family/after/$theme/$width.png"
+                echo "Identical $family $theme $width"
+              done
+            done
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: frames-${{ matrix.runner }}
+          path: frames/**/*.png
+          if-no-files-found: error

@@ -41,6 +41,18 @@ Use its [settings workflow](https://github.com/Dockpipe-Industries/pipelang/tree
 with a clean copy of this package and the matching installed candidate SDK.
 Keep release descriptors and temporary registry keys outside this checkout.
 
+For the shared stylesheet candidate, use a matching SDK with native
+`.pstyle` support in both the compiler and package client. In a disposable
+copy, pack the controls and verify that the descriptor lists
+`Forms/Filament.pstyle` exactly once with its source digest. The pinned
+release predates this change. Keep its lock unchanged.
+
+Compile each settings view with both Controls formats. Compare the generated
+native headers with the inline package for both Filament and Desktop. Change a
+palette token in the unpackaged source and rebuild to check that both formats
+pick it up. Changing the restored sheet without repacking must instead fail
+digest verification. Remove the sheet and confirm no adapter is generated.
+
 The workflow runs tests/Controls.pipe against an offline install, checks
 theme selection and cancellation, rejects a modified view and builds the
 server from the reviewed lock. Run the separate Xvfb, isolated Plasma Wayland and Chromium tests
@@ -51,3 +63,22 @@ The six-platform model SDK predates direct C++ emission. The Linux x64 job
 also verifies the pinned interop SDK and emits every Desktop entry separately.
 The generated sources require native host callbacks for linking. Translation
 alone does not establish a host ABI, input or accessibility conformance.
+
+## Native frame comparison
+
+The Native Filament parity workflow uses the last inline PipeKit revision
+as the baseline. It exports the Settings model and the PipeLang painter
+with a verified Linux SDK. Each comparison host builds the pinned candidate
+view compiler and compiles the portable painter, generated adapter and
+`tests/FilamentFrames.pipe` for its own architecture. This test supplies
+an offscreen Cairo surface in place of the display transport.
+
+The two view formats must produce identical native headers. The workflow
+compares both generations on the same machine at 380 and 900 pixels in
+light and dark appearances for Filament and Desktop. Inspect the per-host
+PNG artifacts for rendering defects. Same-host equality does not assert
+that different operating systems rasterize fonts identically. The test
+covers the form surface, excluding the window manager and user input.
+
+Replace the pinned candidate compiler with its released SDK after the
+PipeLang stack lands. Keep the inline baseline pinned for regression checks.

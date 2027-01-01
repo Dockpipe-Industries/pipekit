@@ -44,8 +44,14 @@ before the root control. Set `light="Kit.FilamentLight"` and
 [paired settings views](https://github.com/Dockpipe-Industries/pipelang/tree/codex/pipeview-button/examples/pipeview-settings)
 exercise the same model, actions and themes through both source formats.
 
-Both Forms/Controls.pview and Forms/Controls.pxml declare the same styles
-and components. Either view format can import either file. The view compiler
+Both `Forms/Controls.pview` and `Forms/Controls.pxml` forward
+`Forms/Filament.pstyle`. Edit the Filament and Desktop palettes there once.
+Existing `Kit.FilamentLight` and `Kit.FilamentDark` references continue to work.
+Either view format can import either library. For palettes alone, import
+`PipeKit.Controls/Forms/Filament.pstyle` directly with the same alias.
+Build this candidate with a PipeLang SDK and package client supporting
+`.pstyle`. Include the sheet in the verified package inventory before release.
+Older SDKs must stay on the earlier inline package. The view compiler
 checks the colors and supplies the selected pair to both backends. Native
 follows the XDG Settings portal on Linux Wayland and X11. Without an explicit portal
 preference it checks GNOME color-scheme, then defaults to light. Use
