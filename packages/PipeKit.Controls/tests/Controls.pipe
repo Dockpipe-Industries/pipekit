@@ -19,6 +19,8 @@ public Class Checks {
             return Result<void,string>.Failure("missing theme or focus rule");
 
         var unknown = Filament.Select("other", token);
+        if (unknown.IsCancelled)
+            return Result<void,string>.Cancelled("theme selection cancelled");
         if (!unknown.IsFailure || unknown.Error != "unsupported theme preference")
             return Result<void,string>.Failure("unknown theme accepted");
         return Result<void,string>.Success();
