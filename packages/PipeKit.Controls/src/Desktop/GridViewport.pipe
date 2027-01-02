@@ -4,90 +4,154 @@ module PipeKit.Desktop;
 extern C {
     include "Frame.h";
     opaque Frame;
+
     cint PVScale(cint value, cint length, cint range);
     cint PVDifference(cint first, cint second);
     cint KitFloorRatio(cint value, cint pitch);
     cint KitLeadingOffset(cint value, cint pitch);
     void PVClip(Ptr<Frame> frame, cint x, cint y, cint width, cint height);
-    void PVGridBand(Ptr<Frame> frame, cint x, cint y, cint width, cint height, cint role, cint index);
-    void PVGrid(Ptr<Frame> frame, cint rows, cint columns, cint pitch, cint rowHeight, cint horizontal, cint vertical);
+    void PVGridBand(Ptr<Frame> frame,
+        cint x,
+        cint y,
+        cint width,
+        cint height,
+        cint role,
+        cint index);
+    void PVGrid(Ptr<Frame> frame,
+        cint rows,
+        cint columns,
+        cint pitch,
+        cint rowHeight,
+        cint horizontal,
+        cint vertical);
     void PVOffset(Ptr<Frame> frame, cint horizontal, cint vertical);
 }
 
 public Class GridViewport {
-    /// <summary>Arrange the frozen axes, visible bands, data viewport and proportional scroll thumbs.</summary>
-    public static cint Render(Ptr<Frame> frame, cint x, cint y, cint width, cint height,
-        cint rows, cint columns, cint list, cint scrollX, cint scrollY) {
-        if (width <= 127 || height <= 46 || rows < 0 || columns < 0 || rows > 1000000 || columns > 1000000)
+    /// <summary>Draw visible cells, frozen headers and scroll thumbs. Return 2 for invalid geometry.</summary>
+    public static cint Render(Ptr<Frame> frame,
+        cint x,
+        cint y,
+        cint width,
+        cint height,
+        cint rows,
+        cint columns,
+        cint list,
+        cint scrollX,
+        cint scrollY) {
+        cint rowLabelWidth = 127;
+        cint headerHeight = 38;
+        cint scrollbarHeight = 8;
+        cint rowHeight = 34;
+        cint axisLimit = 1000000;
+
+        // Both modes share the same minimum frame size, even when list mode hides the labels.
+        cint reservedHeight = headerHeight + scrollbarHeight;
+        if (width <= rowLabelWidth || height <= reservedHeight)
             return 2;
-        cint gutter = 127;
-        cint pitch = 30;
+
+        if (rows < 0 || columns < 0 || rows > axisLimit || columns > axisLimit)
+            return 2;
+
+        cint columnWidth = 30;
         if (list != 0) {
-            gutter = 0;
-            pitch = width;
+            rowLabelWidth = 0;
+            columnWidth = width;
         }
-        cint left = x + gutter;
-        cint top = y + 38;
-        cint visibleWidth = PVDifference(width, gutter);
-        cint visibleHeight = height + -46;
-        cint total = PVScale(columns, pitch, 1);
-        cint extent = PVScale(rows, 34, 1);
-        cint maximumX = PVDifference(total, visibleWidth);
-        cint maximumY = PVDifference(extent, visibleHeight);
-        cint dx = scrollX;
-        cint dy = scrollY;
-        if (dx > maximumX)
-            dx = maximumX;
-        if (dy > maximumY)
-            dy = maximumY;
-        if (dx < 0)
-            dx = 0;
-        if (dy < 0)
-            dy = 0;
-        PVOffset(frame, dx, dy);
-        PVGridBand(frame, x, y, width, height, 0, 0);
+
+        cint dataLeft = x + rowLabelWidth;
+        cint dataTop = y + headerHeight;
+        cint visibleWidth = PVDifference(width, rowLabelWidth);
+        cint visibleHeight = PVDifference(height, reservedHeight);
+
+        // Clamp to zero last. A grid smaller than its viewport has a negative scroll limit.
+        cint contentWidth = PVScale(columns, columnWidth, 1);
+        cint maximumX = PVDifference(contentWidth, visibleWidth);
+        cint horizontalOffset = scrollX;
+        if (horizontalOffset > maximumX)
+            horizontalOffset = maximumX;
+        if (horizontalOffset < 0)
+            horizontalOffset = 0;
+
+        cint contentHeight = PVScale(rows, rowHeight, 1);
+        cint maximumY = PVDifference(contentHeight, visibleHeight);
+        cint verticalOffset = scrollY;
+        if (verticalOffset > maximumY)
+            verticalOffset = maximumY;
+        if (verticalOffset < 0)
+            verticalOffset = 0;
+
+        // Band roles are part of the Frame callback contract.
+        cint background = 0;
+        cint columnHeader = 1;
+        cint rowBand = 2;
+        cint scrollThumb = 4;
+        cint emptyState = 5;
+
+        PVOffset(frame, horizontalOffset, verticalOffset);
+        PVGridBand(frame, x, y, width, height, background, 0);
+
+        // Each frozen axis follows just one component of the scroll offset.
         if (list == 0) {
-            PVClip(frame, left, y, visibleWidth, 38);
-            cint column = KitFloorRatio(dx, pitch);
-            cint start = KitLeadingOffset(dx, pitch);
-            while (column < columns && start < visibleWidth) {
-                PVGridBand(frame, left + start, y, pitch, 38, 1, column);
+            PVClip(frame, dataLeft, y, visibleWidth, headerHeight);
+
+            cint column = KitFloorRatio(horizontalOffset, columnWidth);
+            cint columnLeft = KitLeadingOffset(horizontalOffset, columnWidth);
+            while (column < columns && columnLeft < visibleWidth) {
+                PVGridBand(frame, dataLeft + columnLeft, y, columnWidth, headerHeight, columnHeader, column);
                 column = column + 1;
-                start = start + pitch;
+                columnLeft = columnLeft + columnWidth;
             }
         }
-        PVClip(frame, x, top, width, visibleHeight);
-        cint row = KitFloorRatio(dy, 34);
-        cint offset = KitLeadingOffset(dy, 34);
-        while (row < rows && offset < visibleHeight) {
-            PVGridBand(frame, x, top + offset, width, 34, 2, row);
+
+        PVClip(frame, x, dataTop, width, visibleHeight);
+
+        cint row = KitFloorRatio(verticalOffset, rowHeight);
+        cint rowTop = KitLeadingOffset(verticalOffset, rowHeight);
+        while (row < rows && rowTop < visibleHeight) {
+            PVGridBand(frame, x, dataTop + rowTop, width, rowHeight, rowBand, row);
             row = row + 1;
-            offset = offset + 34;
+            rowTop = rowTop + rowHeight;
         }
-        PVClip(frame, left, top, visibleWidth, visibleHeight);
-        PVGrid(frame, rows, columns, pitch, 34, dx, dy);
+
+        PVClip(frame, dataLeft, dataTop, visibleWidth, visibleHeight);
+        PVGrid(frame, rows, columns, columnWidth, rowHeight, horizontalOffset, verticalOffset);
+
+        // Restore the full clip before drawing the scrollbars and empty state.
         PVClip(frame, x, y, width, height);
-        if (total > visibleWidth) {
-            cint track = width + -10;
-            cint thumb = PVScale(visibleWidth, track, total);
-            if (thumb < 6)
-                thumb = 6;
-            cint travel = PVDifference(track, thumb);
-            cint position = PVScale(dx, travel, maximumX);
-            PVGridBand(frame, x + 5 + position, y + height + -6, thumb, 6, 4, 0);
+        if (contentWidth > visibleWidth) {
+            cint trackInset = 5;
+            cint thumbHeight = 6;
+            cint trackWidth = PVDifference(width, trackInset + trackInset);
+            cint thumbWidth = PVScale(visibleWidth, trackWidth, contentWidth);
+            if (thumbWidth < thumbHeight)
+                thumbWidth = thumbHeight;
+
+            cint travel = PVDifference(trackWidth, thumbWidth);
+            cint position = PVScale(horizontalOffset, travel, maximumX);
+            cint thumbLeft = x + trackInset + position;
+            cint thumbTop = PVDifference(y + height, thumbHeight);
+            PVGridBand(frame, thumbLeft, thumbTop, thumbWidth, thumbHeight, scrollThumb, 0);
         }
-        if (extent > visibleHeight) {
-            cint length = PVScale(visibleHeight, visibleHeight, extent);
-            if (length < 4)
-                length = 4;
-            if (length > visibleHeight)
-                length = visibleHeight;
-            cint verticalTravel = PVDifference(visibleHeight, length);
-            cint distance = PVScale(dy, verticalTravel, maximumY);
-            PVGridBand(frame, x + width + -4, top + distance, 4, length, 4, 0);
+
+        if (contentHeight > visibleHeight) {
+            cint thumbWidth = 4;
+            cint thumbHeight = PVScale(visibleHeight, visibleHeight, contentHeight);
+            if (thumbHeight < thumbWidth)
+                thumbHeight = thumbWidth;
+            if (thumbHeight > visibleHeight)
+                thumbHeight = visibleHeight;
+
+            cint travel = PVDifference(visibleHeight, thumbHeight);
+            cint thumbLeft = PVDifference(x + width, thumbWidth);
+            cint position = PVScale(verticalOffset, travel, maximumY);
+            cint thumbTop = dataTop + position;
+            PVGridBand(frame, thumbLeft, thumbTop, thumbWidth, thumbHeight, scrollThumb, 0);
         }
+
         if (rows == 0)
-            PVGridBand(frame, x, top, width, 38, 5, 0);
+            PVGridBand(frame, x, dataTop, width, headerHeight, emptyState, 0);
+
         return 0;
     }
 }

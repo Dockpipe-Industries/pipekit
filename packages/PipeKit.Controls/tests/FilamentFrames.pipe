@@ -15,8 +15,14 @@ extern C {
     release void cairo_surface_destroy(Ptr<cairo_surface_t> surface);
     cairo_status_t cairo_surface_write_to_png(Ptr<cairo_surface_t> surface, CString path);
     culong FormOwner();
-    cint paint_form(culong owner, Ptr<cairo_surface_t> surface, Ptr<PipeViewForm> form,
-        cint width, cint focus, cint rowHeight, cint scroll, cint height);
+    cint paint_form(culong owner,
+        Ptr<cairo_surface_t> surface,
+        Ptr<PipeViewForm> form,
+        cint width,
+        cint focus,
+        cint rowHeight,
+        cint scroll,
+        cint height);
 }
 
 public Class FilamentFrames {
@@ -29,6 +35,7 @@ public Class FilamentFrames {
             cint painted = paint_form(owner, narrow, form, 380, 1, 72, 0, 720);
             if (painted != 0)
                 return 1;
+
             cairo_status_t saved = cairo_surface_write_to_png(narrow, "narrow.png");
             if (saved != CAIRO_STATUS_SUCCESS)
                 return 2;
@@ -37,9 +44,11 @@ public Class FilamentFrames {
                 cint paintedWide = paint_form(owner, wide, form, 900, 5, 72, 0, 540);
                 if (paintedWide != 0)
                     return 3;
+
                 cairo_status_t savedWide = cairo_surface_write_to_png(wide, "wide.png");
                 if (savedWide != CAIRO_STATUS_SUCCESS)
                     return 4;
+
                 return 0;
             } finally {
                 cairo_surface_destroy(wide);
@@ -47,6 +56,7 @@ public Class FilamentFrames {
         } finally {
             cairo_surface_destroy(narrow);
         }
+
         return 5;
     }
 }
