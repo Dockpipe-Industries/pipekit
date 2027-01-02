@@ -35,6 +35,15 @@ and fix it with its owner. Consume its qualified release once available.
 Generate descriptors and locks with the package manager. Never maintain a
 parallel checksum list or silently change a published version.
 
+## Shared presentation
+
+Author shared presentation in package-owned .pstyle sheets. Forward the same
+sheet from both .pview and .pxml. Use base styles and typed overrides for
+themes. Keep renderer-specific behavior in its declared section. Do not
+assemble CSS strings in authored PipeLang. For compatibility exports, verify
+the generated source against the compiler and edit only its sheet. Exercise
+light, dark, keyboard focus, forced colors and narrow layouts.
+
 ## Quality and safety
 
 Keep one substantial type per file. Use typed results for success, failure and cancellation. Preserve

@@ -82,3 +82,12 @@ covers the form surface, excluding the window manager and user input.
 
 Replace the pinned candidate compiler with its released SDK after the
 PipeLang stack lands. Keep the inline baseline pinned for regression checks.
+
+## Browser rule verification
+
+Follow [the stylesheet guide](agents/core/form-styles.md) when changing a
+theme. Both form syntaxes must generate the same compatibility methods.
+The shared sheet requires the form rule compiler from
+[PipeLang #436](https://github.com/Dockpipe-Industries/pipelang/pull/436).
+Keep the package on hold until the installed SDK includes this contract.
+Verify native frames and the HTML export independently.
