@@ -77,7 +77,7 @@ jobs:
               *.js|*.cjs|*.mjs|*.jsx|*.ts|*.tsx|*.wasm|*/package.json|package.json)
                 echo "Unexpected client code or Node manifest in $path" >&2
                 exit 1 ;;
-              *.pipeview|*.pview|*.html|*.htm|*.svg|*.css|*.xhtml)
+              *.pipeview|*.pview|*.pxml|*.html|*.htm|*.svg|*.css|*.xhtml)
                 if grep -izEq '<([[:alnum:]_-]+:)?script([[:space:]/>]|$)|[[:space:]/]on[a-z]+[[:space:]]*=|(javascript|vbscript)[[:space:]]*:' -- "$path"; then
                   echo "Inline scripting in $path" >&2
                   exit 1

@@ -1,0 +1,9 @@
+// Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+module PipeKit.Controls;
+
+/// <summary>Requested appearance. System follows the host and can resolve to either palette.</summary>
+public Enum ThemePreference {
+    System,
+    Light,
+    Dark
+}

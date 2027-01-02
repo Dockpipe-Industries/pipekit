@@ -4,7 +4,9 @@ Accessible UI packages for PipeLang and PipeView. Product sites can render
 static pages or serve HTML through PipeServe. Links, forms and native browser
 controls keep the pages usable with zero JavaScript.
 
-This repository contains the package scaffold and CI. No controls have shipped.
+[PipeKit.Controls](packages/PipeKit.Controls) is the first development package.
+The installed settings example in [PipeLang #308](https://github.com/Dockpipe-Industries/pipelang/pull/308)
+uses its declarations for Native and HTML. No controls have shipped.
 The first proposed consumer is the PipeLang documentation site. Start with
 one page that combines navigation, version selection, search and code samples.
 Use a second product site to check which APIs actually belong in the library.
