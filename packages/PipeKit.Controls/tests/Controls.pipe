@@ -11,6 +11,7 @@ public Class Checks {
         var automatic = try Filament.Select("system", token);
         var light = try Filament.Select("light", token);
         var dark = try Filament.Select("dark", token);
+
         if (automatic != Filament.Automatic() || light == dark ||
             string.Utf8IndexOf(light, "--light-focus", 0) < 0 ||
             string.Utf8IndexOf(dark, "--dark-focus", 0) < 0 ||
@@ -23,6 +24,7 @@ public Class Checks {
             return Result<void,string>.Cancelled("theme selection cancelled");
         if (!unknown.IsFailure || unknown.Error != "unsupported theme preference")
             return Result<void,string>.Failure("unknown theme accepted");
+
         return Result<void,string>.Success();
     }
 }
