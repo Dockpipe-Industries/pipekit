@@ -19,6 +19,15 @@ public Class Checks {
             string.Utf8IndexOf(automatic, ":focus-visible", 0) < 0)
             return Result<void,string>.Failure("missing theme or focus rule");
 
+        if (string.Utf8IndexOf(automatic, "forced-colors:active", 0) < 0 ||
+            string.Utf8IndexOf(automatic, "outline-color:Highlight", 0) < 0 ||
+            string.Utf8IndexOf(automatic, "min-block-size:2.75rem", 0) < 0)
+            return Result<void,string>.Failure("missing accessible form rules");
+
+        if (string.Utf8IndexOf(light, "--dark-", 0) >= 0 ||
+            string.Utf8IndexOf(dark, "--light-", 0) >= 0)
+            return Result<void,string>.Failure("fixed theme includes the other appearance");
+
         var unknown = Filament.Select("other", token);
         if (unknown.IsCancelled)
             return Result<void,string>.Cancelled("theme selection cancelled");

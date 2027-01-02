@@ -3,8 +3,10 @@ routes:
   - task: package-authoring
     read: [docs/agents/core/packages.md, packages/README.md, docs/validation.md]
   - task: component-design
-    read: [docs/agents/core/packages.md, docs/features/controls.md, docs/agents/core/accessibility.md, docs/validation.md]
+    read: [docs/agents/core/packages.md, docs/features/controls.md, docs/agents/core/accessibility.md, docs/agents/core/form-styles.md, docs/validation.md]
   - task: workflows
     read: [docs/agents/workflows/authoring.md, docs/validation.md, SECURITY.md]
+  - task: form-styles
+    read: [docs/agents/core/form-styles.md, docs/agents/core/accessibility.md, docs/validation.md]
   - task: native-consumers
     read: [docs/agents/core/packages.md, docs/features/consumer.md, docs/features/canvas.md, docs/agents/core/accessibility.md, docs/validation.md]

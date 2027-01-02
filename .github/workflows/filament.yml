@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - packages/PipeKit.Controls/src/Forms/**
+      - packages/PipeKit.Controls/src/Filament*.pipe
+      - packages/PipeKit.Controls/tests/Controls.pipe
       - packages/PipeKit.Controls/tests/FilamentFrames.pipe
       - .github/workflows/filament.yml
   workflow_dispatch:
@@ -22,13 +24,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          ref: 9618e7184beaa65b80ba944f316c6a0e1b5bd579
+          ref: 2ea1f645c6dfd423527f76e87c2e2667c1f7dd7c
           path: inline
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
           repository: Dockpipe-Industries/pipelang
-          ref: e3f380beff0cad4af9c72d4516b06c6210a38d8b
+          ref: 264e249d6ac977b0a3426951cb069854a05a971d
           path: language
       - name: Export the native painter and settings model with the pinned SDK
         shell: bash
@@ -57,6 +59,7 @@ jobs:
             '{protocol:"pipelang.native-model.v1", namespace:"settings_app", source:$source}' |
             sdk/bin/pipelang-modelc > inputs/model.json
           jq -ej 'select(.ok) | .header' inputs/model.json > inputs/Model.hpp
+          cp packages/PipeKit.Controls/src/FilamentStyles.pipe inputs/
           cp -R language/src/native/{lexer,model-view-compiler,third_party} inputs/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -166,7 +169,18 @@ jobs:
                     source:($source | gsub("Filament"; $family)), source_format:$format,
                     components:({("PipeKit.Controls/Forms/" + $library):$controls} +
                       (if $sheet == "" then {} else {"PipeKit.Controls/Forms/Filament.pstyle":$sheet} end))
-                  }' | ./viewc | jq -ej 'select(.ok) | .header' > "$dir/$format.hpp"
+                  }' > "$dir/$format.json"
+                ./viewc < "$dir/$format.json" | jq -ej 'select(.ok) | .header' > "$dir/$format.hpp"
+                if [[ "$version" == after ]]; then
+                  jq '.backend = "html"' "$dir/$format.json" | ./viewc |
+                    jq -er 'select(.ok) | .pipe_source' > "$dir/$format.pipe"
+                  sed -n '/Begin generated form styles/,/End generated form styles/p' "$dir/$format.pipe" |
+                    tr -d '\r' > "$dir/$format.rules"
+                  sed -n '/Begin generated form styles/,/End generated form styles/p' FilamentStyles.pipe |
+                    tr -d '\r' > "$dir/expected.rules"
+                  test -s "$dir/expected.rules"
+                  cmp "$dir/expected.rules" "$dir/$format.rules"
+                fi
               done
               cmp "$dir/pview.hpp" "$dir/pxml.hpp"
               c++ "${common[@]}" "${includes[@]}" -I. -DPIPELANG_NATIVE_FORM_MAIN -x c++ "$dir/pview.hpp" \

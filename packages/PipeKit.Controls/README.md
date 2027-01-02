@@ -57,9 +57,16 @@ follows the XDG Settings portal on Linux Wayland and X11. Without an explicit po
 preference it checks GNOME color-scheme, then defaults to light. Use
 --theme=light or --theme=dark to override both providers.
 
-Import PipeKit.Controls and the generated adapter in the HTML host. Place
-ProfileAdapter.Palette() followed by Filament.Automatic() inside the page
-style element. Filament.Select accepts system, light or dark. Without the
+For HTML, place `ProfileAdapter.Layout()`, `ProfileAdapter.Palette()` and
+`ProfileAdapter.SystemStyles()` in that order in the page style element.
+Use `LightStyles()` or `DarkStyles()` instead for a fixed preference.
+The final method supplies the rules. Include it once.
+
+Older hosts can keep `Filament.Automatic()` or `Filament.Select` in that
+last position. The wrapper uses a generated copy of the compiler methods
+for consumers that do not have an adapter. The stylesheet owns all authored
+rules, including the keyboard outline and forced-color treatment.
+Filament.Select accepts system, light or dark. Without the
 generated palette the stylesheet falls back to browser system colors.
 The styles require no assets or client runtime. Desktop hosts provide the
 graphics surface, input and font APIs. Hybrid rendering, screen reader
