@@ -1,0 +1,118 @@
+// Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+module CanvasTests;
+
+import PipeKit.Controls;
+
+public Class Checks {
+    private static bool Boundaries() {
+        var axis = new CanvasAxis();
+        if (axis.Hit(0) != -1 || axis.End() != 0 || axis.Reveal(0))
+            return false;
+        if (!axis.Configure(4, 10, 40) || axis.End() != 4 || axis.Hit(40) != -1)
+            return false;
+        if (axis.Hit(-1) != -1 || axis.Hit(39) != 3 || axis.Zoom(40, 20))
+            return false;
+        if (!axis.Configure(4, 10, 60) || axis.Hit(40) != -1 || axis.End() != 4)
+            return false;
+
+        // At the largest supported extent, reveal the last cell without overflowing.
+        if (!axis.Configure(1000000, 1024, 100) || !axis.Reveal(999999))
+            return false;
+        if (axis.Offset() != 1023998976 || axis.LeadingEdge(999999) != 0)
+            return false;
+        if (axis.Configure(1000001, 1, 1) || axis.Configure(1, 0, 10) || axis.Configure(1, 10, -1))
+            return false;
+        if (!axis.Zoom(50, 512) || axis.Offset() != 511999463)
+            return false;
+        if (!axis.Configure(100, 32, 1))
+            return false;
+
+        axis.ScrollTo(63);
+        if (!axis.Zoom(0, 1) || axis.Hit(0) != 1)
+            return false;
+        if (!axis.Configure(10, 16, 0) || axis.First() != axis.End())
+            return false;
+
+        return !axis.Reveal(3) && axis.Hit(0) == -1;
+    }
+
+    private static bool Navigation() {
+        var axis = new CanvasAxis();
+        if (!axis.Configure(1000000, 32, 640))
+            return false;
+
+        axis.ScrollTo(33);
+        if (axis.First() != 1 || axis.End() != 22 || axis.LeadingEdge(1) != -1)
+            return false;
+        if (axis.LeadingEdge(22) != -1024 || axis.Hit(31) != 2)
+            return false;
+        if (axis.Snap(7, 16) != 48 || axis.Snap(8, 0) != -1)
+            return false;
+        if (!axis.Zoom(13, 64) || axis.Offset() != 79 || axis.Hit(13) != 1)
+            return false;
+        if (!axis.Pan(-100) || axis.Offset() != 0 || axis.Pan(65537))
+            return false;
+        if (!axis.Reveal(10) || axis.Offset() != 64 || axis.Reveal(1000000))
+            return false;
+        if (CanvasAxis.DeviceEdge(14, 125) != 18 || CanvasAxis.DeviceEdge(29, 150) != 44)
+            return false;
+
+        return CanvasAxis.DeviceEdge(3, 0) == -1 && CanvasAxis.DeviceEdge(65536, 800) == 524288;
+    }
+
+    private static bool Capture() {
+        var gesture = new CanvasGesture();
+        if (gesture.Begin(1, -1, 2, false) || !gesture.Begin(7, 12, 6, true))
+            return false;
+        if (!gesture.Additive() || gesture.Begin(8, 1, 1, false) || gesture.Move(8, 1, 1))
+            return false;
+        if (!gesture.Move(7, 2, 8) || gesture.Move(7, 1, -1) || gesture.End(8))
+            return false;
+        if (!gesture.Contains(12, 6) || !gesture.Contains(2, 8) || gesture.Contains(1, 7))
+            return false;
+        if (gesture.ColumnsMoved() != -10 || gesture.RowsMoved() != 2)
+            return false;
+        if (!gesture.End(7) || gesture.Contains(5, 7) || gesture.Additive() || gesture.End(7))
+            return false;
+
+        return gesture.Begin(8, 1, 1, false) && gesture.ColumnsMoved() == 0 && gesture.End(8);
+    }
+
+    /// <summary>Exercise two independent axes without allocating a cell collection.</summary>
+    /// <param name="token">Stop at the next viewport update.</param>
+    /// <returns>A bounded-work failure, cancellation or success.</returns>
+    public static Result<void,string> Run(CancellationToken token) {
+        if (token.IsCancellationRequested)
+            return Result<void,string>.Cancelled("canvas checks cancelled");
+        if (!Boundaries())
+            return Result<void,string>.Failure("canvas bounds");
+        if (!Navigation())
+            return Result<void,string>.Failure("canvas navigation");
+        if (!Capture())
+            return Result<void,string>.Failure("canvas capture");
+
+        var columns = new CanvasAxis();
+        var rows = new CanvasAxis();
+
+        if (!columns.Configure(1000000, 16, 1920) || !rows.Configure(1000000, 24, 1080))
+            return Result<void,string>.Failure("canvas setup");
+
+        for (int frame = 0; frame < 100; frame = frame + 1) {
+            if (token.IsCancellationRequested)
+                return Result<void,string>.Cancelled("canvas checks cancelled");
+
+            columns.ScrollTo(frame * 157913);
+            rows.ScrollTo(frame * 233399);
+
+            int width = columns.End() - columns.First();
+            int height = rows.End() - rows.First();
+
+            if (width < 120 || width > 121 || height < 45 || height > 46)
+                return Result<void,string>.Failure("canvas visible bounds");
+            if (columns.Hit(0) != columns.First() || rows.Hit(1079) != rows.End() - 1)
+                return Result<void,string>.Failure("canvas hit mismatch");
+        }
+
+        return Result<void,string>.Success();
+    }
+}

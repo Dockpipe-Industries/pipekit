@@ -45,3 +45,9 @@ disclosures before designing custom selection or accordion behavior.
 3. Which Angular Material pain points should we avoid in labels, validation,
    density and theming? Start Filament with semantic CSS variables. Add a
    separate Veneer layer only if a second theme demonstrates a need.
+
+## Native development
+
+The [consumer guide](consumer.md) records SDK compatibility and signed versus
+local selection. [Canvas geometry](canvas.md) is the first part of #17.
+Track dockable workspaces in #29 and precision controls in #30 under #23.

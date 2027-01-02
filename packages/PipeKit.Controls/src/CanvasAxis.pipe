@@ -1,0 +1,150 @@
+// Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+module PipeKit.Controls;
+
+/// <summary>One fixed-pitch logical axis shared by content, rulers and overlays.</summary>
+public Class CanvasAxis {
+    private int count = 0;
+    private int pitch = 1;
+    private int span = 0;
+    private int offset = 0;
+
+    /// <summary>Change geometry atomically. Retain the nearest valid scroll position.</summary>
+    /// <param name="items">Number of cells, up to one million.</param>
+    /// <param name="size">Logical pixels per cell, from 1 through 1024.</param>
+    /// <param name="viewport">Logical visible length, from zero through 65536.</param>
+    /// <returns>False for invalid geometry without changing the current view.</returns>
+    public bool Configure(int items, int size, int viewport) {
+        if (items < 0 || items > 1000000 || size < 1 || size > 1024 || viewport < 0 || viewport > 65536)
+            return false;
+
+        count = items;
+        pitch = size;
+        span = viewport;
+        ScrollTo(offset);
+
+        return true;
+    }
+
+    /// <summary>Clamp an absolute logical pixel position to the scrollable content.</summary>
+    public void ScrollTo(int position) {
+        offset = position;
+        int maximum = count * pitch - span;
+
+        if (offset > maximum)
+            offset = maximum;
+        if (offset < 0)
+            offset = 0;
+    }
+
+    /// <summary>Read the clamped logical scroll position.</summary>
+    public int Offset() => offset;
+
+    /// <summary>First visible cell, inclusive.</summary>
+    public int First() => offset / pitch;
+
+    /// <summary>End of the visible interval, exclusive, including any partial cell.</summary>
+    public int End() {
+        if (span == 0)
+            return First();
+
+        int endIndex = (offset + span + pitch - 1) / pitch;
+        if (endIndex > count)
+            return count;
+
+        return endIndex;
+    }
+
+    /// <summary>Pan by a signed pixel delta. Reject unbounded event deltas.</summary>
+    /// <param name="delta">Movement in logical pixels, up to one viewport limit in either direction.</param>
+    /// <returns>False for an out-of-range delta, otherwise true even at a clamped edge.</returns>
+    public bool Pan(int delta) {
+        if (delta < -65536 || delta > 65536)
+            return false;
+
+        ScrollTo(offset + delta);
+        return true;
+    }
+
+    /// <summary>Locate the cell at a viewport pixel. Return -1 outside visible content.</summary>
+    public int Hit(int pixel) {
+        if (pixel < 0 || pixel >= span)
+            return -1;
+
+        int index = (offset + pixel) / pitch;
+        if (index >= count)
+            return -1;
+
+        return index;
+    }
+
+    /// <summary>Return the signed leading edge of a visible cell, or -1024 if culled.</summary>
+    public int LeadingEdge(int index) {
+        if (index < First() || index >= End())
+            return -1024;
+
+        return index * pitch - offset;
+    }
+
+    /// <summary>Keep the content under the cursor within one pixel unless clamped at a boundary.</summary>
+    /// <param name="anchor">Logical pixel inside the visible content.</param>
+    /// <param name="size">New logical pitch, between 1 and 1024.</param>
+    /// <returns>False if the anchor misses or the pitch is out of range.</returns>
+    public bool Zoom(int anchor, int size) {
+        int cell = Hit(anchor);
+        if (cell < 0 || size < 1 || size > 1024)
+            return false;
+
+        // Splitting whole cells from the remainder bounds the product at high zoom.
+        int within = offset + anchor - cell * pitch;
+        int scaled = (within * size + pitch / 2) / pitch;
+
+        if (scaled >= size)
+            scaled = size - 1;
+
+        int position = cell * size + scaled;
+        pitch = size;
+        ScrollTo(position - anchor);
+
+        return true;
+    }
+
+    /// <summary>Reveal a keyboard destination using minimum scroll. Align oversized cells at the start.</summary>
+    public bool Reveal(int index) {
+        if (index < 0 || index >= count || span == 0)
+            return false;
+
+        int start = index * pitch;
+        if (start < offset || pitch > span)
+            ScrollTo(start);
+        else if (start + pitch > offset + span)
+            ScrollTo(start + pitch - span);
+
+        return true;
+    }
+
+    /// <summary>Round a visible position to the nearest logical grid line, resolving ties forward.</summary>
+    /// <param name="pixel">Viewport coordinate, in logical pixels.</param>
+    /// <param name="interval">Distance between grid lines in logical pixels.</param>
+    /// <returns>Absolute content position clamped to the end, or -1 on invalid input.</returns>
+    public int Snap(int pixel, int interval) {
+        if (interval < 1 || interval > 65536 || Hit(pixel) < 0)
+            return -1;
+
+        int line = (offset + pixel + interval / 2) / interval * interval;
+        if (line > count * pitch)
+            return count * pitch;
+
+        return line;
+    }
+
+    /// <summary>Round a viewport boundary to device pixels. Transform both edges to avoid seams.</summary>
+    /// <param name="pixel">A nonnegative logical boundary up to 65536, including the far edge.</param>
+    /// <param name="percent">Physical scale from 25 through 800 percent.</param>
+    /// <returns>Nearest device boundary, or -1 for an unsupported scale or coordinate.</returns>
+    public static int DeviceEdge(int pixel, int percent) {
+        if (pixel < 0 || pixel > 65536 || percent < 25 || percent > 800)
+            return -1;
+
+        return (pixel * percent + 50) / 100;
+    }
+}

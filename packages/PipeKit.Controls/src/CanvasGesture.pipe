@@ -1,0 +1,94 @@
+// Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+module PipeKit.Controls;
+
+/// <summary>A reversible grid gesture. The host supplies capture and owns committed selection.</summary>
+public Class CanvasGesture {
+    private int owner = -1;
+    private int originColumn = 0;
+    private int originRow = 0;
+    private int currentColumn = 0;
+    private int currentRow = 0;
+    private bool extend = false;
+
+    private static bool Valid(int column, int row) {
+        return column >= 0 && column < 1000000 && row >= 0 && row < 1000000;
+    }
+
+    /// <summary>Start only after the host grants capture. Reject misses and competing pointers.</summary>
+    /// <param name="pointer">Nonnegative host pointer identifier.</param>
+    /// <param name="column">Horizontal hit index.</param>
+    /// <param name="row">Vertical hit index.</param>
+    /// <param name="additive">Whether the gesture extends the existing selection.</param>
+    /// <returns>True only for a newly acquired gesture.</returns>
+    public bool Begin(int pointer,
+        int column,
+        int row,
+        bool additive) {
+        if (owner >= 0 || pointer < 0 || !Valid(column, row))
+            return false;
+
+        owner = pointer;
+        originColumn = column;
+        originRow = row;
+        currentColumn = column;
+        currentRow = row;
+        extend = additive;
+
+        return true;
+    }
+
+    /// <summary>Update the transient endpoint. A miss leaves the last preview intact.</summary>
+    public bool Move(int pointer, int column, int row) {
+        if (pointer < 0 || pointer != owner || !Valid(column, row))
+            return false;
+
+        currentColumn = column;
+        currentRow = row;
+
+        return true;
+    }
+
+    /// <summary>Test preview membership in either drag direction, including the endpoints.</summary>
+    public bool Contains(int column, int row) {
+        if (owner < 0)
+            return false;
+
+        bool horizontal = (originColumn <= column && column <= currentColumn)
+            || (currentColumn <= column && column <= originColumn);
+
+        bool vertical = (originRow <= row && row <= currentRow)
+            || (currentRow <= row && row <= originRow);
+
+        return horizontal && vertical;
+    }
+
+    /// <summary>Report whether a captured preview extends the committed selection.</summary>
+    public bool Additive() => owner >= 0 && extend;
+
+    /// <summary>Signed horizontal movement in cells, or zero without capture.</summary>
+    public int ColumnsMoved() {
+        if (owner < 0)
+            return 0;
+
+        return currentColumn - originColumn;
+    }
+
+    /// <summary>Signed vertical movement in cells, or zero without capture.</summary>
+    public int RowsMoved() {
+        if (owner < 0)
+            return 0;
+
+        return currentRow - originRow;
+    }
+
+    /// <summary>End capture after applying a preview or discard it on Escape, blur or capture loss.</summary>
+    /// <param name="pointer">Owning pointer identifier. Other releases have no effect.</param>
+    /// <returns>True only for the first matching release.</returns>
+    public bool End(int pointer) {
+        if (pointer < 0 || pointer != owner)
+            return false;
+
+        owner = -1;
+        return true;
+    }
+}

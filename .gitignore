@@ -3,6 +3,7 @@
 __pycache__/
 *.pyc
 .pipelang/
+pipelang.local.json
 .agents/
 .env
 .env.*
