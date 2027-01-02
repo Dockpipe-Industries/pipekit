@@ -44,16 +44,29 @@ before the root control. Set `light="Kit.FilamentLight"` and
 [paired settings views](https://github.com/Dockpipe-Industries/pipelang/tree/codex/pipeview-button/examples/pipeview-settings)
 exercise the same model, actions and themes through both source formats.
 
-Both Forms/Controls.pview and Forms/Controls.pxml declare the same styles
-and components. Either view format can import either file. The view compiler
+Both `Forms/Controls.pview` and `Forms/Controls.pxml` forward
+`Forms/Filament.pstyle`. Edit the Filament and Desktop palettes there once.
+Existing `Kit.FilamentLight` and `Kit.FilamentDark` references continue to work.
+Either view format can import either library. For palettes alone, import
+`PipeKit.Controls/Forms/Filament.pstyle` directly with the same alias.
+Build this candidate with a PipeLang SDK and package client supporting
+`.pstyle`. Include the sheet in the verified package inventory before release.
+Older SDKs must stay on the earlier inline package. The view compiler
 checks the colors and supplies the selected pair to both backends. Native
 follows the XDG Settings portal on Linux Wayland and X11. Without an explicit portal
 preference it checks GNOME color-scheme, then defaults to light. Use
 --theme=light or --theme=dark to override both providers.
 
-Import PipeKit.Controls and the generated adapter in the HTML host. Place
-ProfileAdapter.Palette() followed by Filament.Automatic() inside the page
-style element. Filament.Select accepts system, light or dark. Without the
+For HTML, place `ProfileAdapter.Layout()`, `ProfileAdapter.Palette()` and
+`ProfileAdapter.SystemStyles()` in that order in the page style element.
+Use `LightStyles()` or `DarkStyles()` instead for a fixed preference.
+The final method supplies the rules. Include it once.
+
+Older hosts can keep `Filament.Automatic()` or `Filament.Select` in that
+last position. The wrapper uses a generated copy of the compiler methods
+for consumers that do not have an adapter. The stylesheet owns all authored
+rules, including the keyboard outline and forced-color treatment.
+Filament.Select accepts system, light or dark. Without the
 generated palette the stylesheet falls back to browser system colors.
 The styles require no assets or client runtime. Desktop hosts provide the
 graphics surface, input and font APIs. Hybrid rendering, screen reader

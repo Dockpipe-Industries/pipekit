@@ -1,0 +1,134 @@
+// Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+
+style FilamentLight {
+    token paper: color = "#ffffffff";
+    background: paper;
+    text: "#162338ff";
+    focus: "#174ea6ff";
+    control: "#dbeafeff";
+    field: paper;
+    border: "#52647cff";
+}
+style FilamentDark extends FilamentLight {
+    override token paper: color = "#162338ff";
+    override text: "#ffffffff";
+    override focus: "#a8ceffff";
+    override control: "#263e60ff";
+    override border: "#96accaff";
+}
+
+style DesktopLight {
+    background: "#f3f6faff";
+    text: "#182039ff";
+    focus: "#275fd0ff";
+    control: "#ffffffff";
+    field: "#ffffffff";
+    border: "#aab7ccff";
+}
+
+style DesktopDark {
+    background: "#101622ff";
+    text: "#f0f5ffff";
+    focus: "#93beffff";
+    control: "#243046ff";
+    field: "#181f2dff";
+    border: "#43516aff";
+}
+
+// Both palette families share the same action contrast and browser behavior.
+formRules {
+    actionFill: focus;
+    actionText: background;
+
+    html {
+        mixin touchTarget {
+            minHeight: 2.75rem;
+            align: center;
+        }
+
+        Page {
+            text: text;
+            background: background;
+            font: system;
+            fontSize: 1rem;
+        }
+
+        Form {
+            layout: grid;
+            gap: 0.8rem;
+            wrap: anywhere;
+        }
+
+        FormChild {
+            minWidth: 0px;
+        }
+
+        Input {
+            font: inherit;
+            padding: 0.6rem;
+            accent: focus;
+        }
+
+        TextField {
+            text: text;
+            background: field;
+            border: 1px border;
+        }
+
+        Toggle {
+            width: 1.25rem;
+            height: 1.25rem;
+            align: middle;
+        }
+
+        ToggleLabel {
+            include touchTarget;
+        }
+
+        Button {
+            include touchTarget;
+            background: actionFill;
+            text: actionText;
+            border: 1px transparent;
+            paddingBlock: 0.8rem;
+            paddingInline: 1rem;
+            font: system;
+            fontSize: 1.125rem;
+            weight: semibold;
+            wrap: anywhere;
+        }
+
+        Secondary {
+            background: control;
+            text: text;
+        }
+
+        Link {
+            include touchTarget;
+            text: focus;
+        }
+
+        Output {
+            weight: semibold;
+        }
+
+        Control {
+            state focusVisible {
+                outline: 3px focus;
+                outlineOffset: 3px;
+            }
+        }
+
+        when forcedColors {
+            Control {
+                state focusVisible {
+                    outlineColor: highlight;
+                }
+            }
+
+            Button {
+                borderColor: buttonText;
+            }
+        }
+    }
+}

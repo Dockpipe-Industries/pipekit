@@ -1,37 +1,6 @@
 <!-- Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0 -->
 <Library profile="pipelang.native-model-view.v1">
-    <Style name="FilamentLight">
-        <Token name="paper" type="color" value="#ffffffff"/>
-        <Property name="background" value="paper"/>
-        <Property name="text" value="#162338ff"/>
-        <Property name="focus" value="#174ea6ff"/>
-        <Property name="control" value="#dbeafeff"/>
-        <Property name="field" value="paper"/>
-        <Property name="border" value="#52647cff"/>
-    </Style>
-    <Style name="FilamentDark" extends="FilamentLight">
-        <Token name="paper" type="color" value="#162338ff" override="true"/>
-        <Property name="text" value="#ffffffff" override="true"/>
-        <Property name="focus" value="#a8ceffff" override="true"/>
-        <Property name="control" value="#263e60ff" override="true"/>
-        <Property name="border" value="#96accaff" override="true"/>
-    </Style>
-    <Style name="DesktopLight">
-        <Property name="background" value="#f3f6faff"/>
-        <Property name="text" value="#182039ff"/>
-        <Property name="focus" value="#275fd0ff"/>
-        <Property name="control" value="#ffffffff"/>
-        <Property name="field" value="#ffffffff"/>
-        <Property name="border" value="#aab7ccff"/>
-    </Style>
-    <Style name="DesktopDark">
-        <Property name="background" value="#101622ff"/>
-        <Property name="text" value="#f0f5ffff"/>
-        <Property name="focus" value="#93beffff"/>
-        <Property name="control" value="#243046ff"/>
-        <Property name="field" value="#181f2dff"/>
-        <Property name="border" value="#43516aff"/>
-    </Style>
+    <Styles from="PipeKit.Controls/Forms/Filament.pstyle"/>
     <Component name="Action" kind="Button" label="caption" clicked="invoke" secondary="false"/>
     <Component name="AlternateAction" kind="Button" label="caption" clicked="invoke" secondary="true"/>
     <Component name="JumpLink" kind="Link" label="caption" target="destination"/>

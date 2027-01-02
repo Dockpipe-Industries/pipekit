@@ -1,0 +1,20 @@
+// Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+// Generated from Forms/Filament.pstyle by PipeView. Do not edit.
+module PipeKit.Controls;
+
+/// <summary>Compiled rules for hosts using the standalone Filament API.</summary>
+public Class FilamentStyles {
+    // Begin generated form styles.
+    private static pure string ControlRules() => "body{color:var(--ink);background:var(--paper);font-family:system-ui;font-size:1rem;}form{display:grid;gap:0.8rem;overflow-wrap:anywhere;}form>*{min-inline-size:0px;}input{font:inherit;padding:0.6rem;accent-color:var(--accent);}input[type=text]{color:var(--ink);background:var(--field);border:1px solid var(--edge);}input[type=checkbox]{inline-size:1.25rem;block-size:1.25rem;vertical-align:middle;}label:has(input){min-block-size:2.75rem;align-content:center;}button{min-block-size:2.75rem;align-content:center;background:var(--actionFill);color:var(--actionText);border:1px solid transparent;padding-block:0.8rem;padding-inline:1rem;font-family:system-ui;font-size:1.125rem;font-weight:600;overflow-wrap:anywhere;}button.secondary{background:var(--soft);color:var(--ink);}a{min-block-size:2.75rem;align-content:center;color:var(--accent);}output{font-weight:600;}*:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}@media(forced-colors:active){*:focus-visible{outline-color:Highlight;}button{border-color:ButtonText;}}";
+
+    /// <summary>Compiled form rules for SystemStyles.</summary>
+    public static pure string SystemStyles() => ":root{color-scheme:light;--paper:var(--light-background, Canvas);--ink:var(--light-text, CanvasText);--accent:var(--light-focus, Highlight);--soft:var(--light-control, ButtonFace);--field:var(--light-field, Field);--edge:var(--light-border, ButtonText);--actionFill:var(--light-focus, Highlight);--actionText:var(--light-background, Canvas);}@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:var(--dark-background, Canvas);--ink:var(--dark-text, CanvasText);--accent:var(--dark-focus, Highlight);--soft:var(--dark-control, ButtonFace);--field:var(--dark-field, Field);--edge:var(--dark-border, ButtonText);--actionFill:var(--dark-focus, Highlight);--actionText:var(--dark-background, Canvas);}}" + ControlRules();
+
+    /// <summary>Compiled form rules for LightStyles.</summary>
+    public static pure string LightStyles() => ":root{color-scheme:light;--paper:var(--light-background, Canvas);--ink:var(--light-text, CanvasText);--accent:var(--light-focus, Highlight);--soft:var(--light-control, ButtonFace);--field:var(--light-field, Field);--edge:var(--light-border, ButtonText);--actionFill:var(--light-focus, Highlight);--actionText:var(--light-background, Canvas);}" + ControlRules();
+
+    /// <summary>Compiled form rules for DarkStyles.</summary>
+    public static pure string DarkStyles() => ":root{color-scheme:dark;--paper:var(--dark-background, Canvas);--ink:var(--dark-text, CanvasText);--accent:var(--dark-focus, Highlight);--soft:var(--dark-control, ButtonFace);--field:var(--dark-field, Field);--edge:var(--dark-border, ButtonText);--actionFill:var(--dark-focus, Highlight);--actionText:var(--dark-background, Canvas);}" + ControlRules();
+
+    // End generated form styles.
+}

@@ -1,39 +1,6 @@
 // Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
 
-style FilamentLight {
-    token paper: color = "#ffffffff";
-    background: paper;
-    text: "#162338ff";
-    focus: "#174ea6ff";
-    control: "#dbeafeff";
-    field: paper;
-    border: "#52647cff";
-}
-style FilamentDark extends FilamentLight {
-    override token paper: color = "#162338ff";
-    override text: "#ffffffff";
-    override focus: "#a8ceffff";
-    override control: "#263e60ff";
-    override border: "#96accaff";
-}
-
-style DesktopLight {
-    background: "#f3f6faff";
-    text: "#182039ff";
-    focus: "#275fd0ff";
-    control: "#ffffffff";
-    field: "#ffffffff";
-    border: "#aab7ccff";
-}
-
-style DesktopDark {
-    background: "#101622ff";
-    text: "#f0f5ffff";
-    focus: "#93beffff";
-    control: "#243046ff";
-    field: "#181f2dff";
-    border: "#43516aff";
-}
+styles from "PipeKit.Controls/Forms/Filament.pstyle";
 
 component Action : Button(label: caption, clicked: invoke, secondary: false);
 component AlternateAction : Button(label: caption, clicked: invoke, secondary: true);
