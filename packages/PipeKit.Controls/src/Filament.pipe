@@ -13,14 +13,13 @@ public Class Filament {
     /// <param name="preference">Requested appearance, including system preference.</param>
     /// <returns>The form stylesheet for the selected policy.</returns>
     public static pure string Styles(ThemePreference preference) {
-        switch (preference) {
-            case ThemePreference.System:
-                return Automatic();
-            case ThemePreference.Light:
-                return FilamentStyles.LightStyles();
-            case ThemePreference.Dark:
-                return FilamentStyles.DarkStyles();
-        }
+        if (preference == ThemePreference.Light)
+            return FilamentStyles.LightStyles();
+
+        if (preference == ThemePreference.Dark)
+            return FilamentStyles.DarkStyles();
+
+        return Automatic();
     }
 
     /// <summary>Decode a persisted preference at the application boundary.</summary>
