@@ -4,6 +4,7 @@ module PipeKit.Desktop;
 extern C {
     include "KitCanvas.h";
     opaque KitCanvas;
+
     cint KitMetric(Ptr<KitCanvas> canvas, cint row, cint column);
     void KitEmit(Ptr<KitCanvas> canvas, cint row, cint kind);
 }
@@ -13,38 +14,50 @@ public Class DiffViewer {
     public static cint Render(Ptr<KitCanvas> canvas, cint before, cint after) {
         if (before < 0 || after < 0)
             return 2;
-        cint left = 0;
-        cint right = 0;
-        while (left < before && right < after) {
-            cint same = KitMetric(canvas, left, right);
-            if (same != 0) {
-                left = left + 1;
-                right = right + 1;
+
+        cint removedLine = 1;
+        cint addedLine = 2;
+
+        cint beforeIndex = 0;
+        cint afterIndex = 0;
+
+        while (beforeIndex < before && afterIndex < after) {
+            cint linesMatch = KitMetric(canvas, beforeIndex, afterIndex);
+            if (linesMatch != 0) {
+                beforeIndex = beforeIndex + 1;
+                afterIndex = afterIndex + 1;
             } else {
-                cint remove = 0;
-                cint insert = 0;
-                if (left + 1 < before)
-                    remove = KitMetric(canvas, left + 1, right);
-                if (right + 1 < after)
-                    insert = KitMetric(canvas, left, right + 1);
-                if (insert == 0 || remove != 0) {
-                    KitEmit(canvas, left, 1);
-                    left = left + 1;
+                // Prefer a removal if either edit could resynchronize the lines.
+                cint matchesAfterRemoval = 0;
+                cint matchesAfterInsertion = 0;
+
+                if (beforeIndex + 1 < before)
+                    matchesAfterRemoval = KitMetric(canvas, beforeIndex + 1, afterIndex);
+                if (afterIndex + 1 < after)
+                    matchesAfterInsertion = KitMetric(canvas, beforeIndex, afterIndex + 1);
+
+                if (matchesAfterInsertion == 0 || matchesAfterRemoval != 0) {
+                    KitEmit(canvas, beforeIndex, removedLine);
+                    beforeIndex = beforeIndex + 1;
                 }
-                if (remove == 0) {
-                    KitEmit(canvas, right, 2);
-                    right = right + 1;
+
+                if (matchesAfterRemoval == 0) {
+                    KitEmit(canvas, afterIndex, addedLine);
+                    afterIndex = afterIndex + 1;
                 }
             }
         }
-        while (left < before) {
-            KitEmit(canvas, left, 1);
-            left = left + 1;
+
+        while (beforeIndex < before) {
+            KitEmit(canvas, beforeIndex, removedLine);
+            beforeIndex = beforeIndex + 1;
         }
-        while (right < after) {
-            KitEmit(canvas, right, 2);
-            right = right + 1;
+
+        while (afterIndex < after) {
+            KitEmit(canvas, afterIndex, addedLine);
+            afterIndex = afterIndex + 1;
         }
+
         return 0;
     }
 }
