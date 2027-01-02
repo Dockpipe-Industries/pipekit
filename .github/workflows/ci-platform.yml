@@ -94,5 +94,22 @@ jobs:
               --sdk-prefix "$sdk" --sdk-manifest "$manifest" --sdk-manifest-sha256 "$digest" \
               --model-compiler "$compiler" --project-root "$PWD/$root" \
               --entry "$entry" --namespace packages --output-directory "$work/check-$index"
+
+            if [[ "$root" == packages/PipeKit.Controls && "$entry" == Filament.pipe ]]; then
+              # Inspect the compiled API, including the compatibility boundary.
+              jq -e '
+                any(.enums[];
+                  .sourceName == "PipeKit.Controls.ThemePreference" and
+                  (.values | sort) == ["Dark", "Light", "System"]) and
+                any(.objects[];
+                  .sourceName == "PipeKit.Controls.Filament" and
+                  any(.methods[];
+                    .name == "Styles" and
+                    [.parameters[].type] == ["PipeKit.Controls.ThemePreference"] and
+                    .returnType == "string") and
+                  any(.methods[];
+                    .name == "Select" and .parameters[0].type == "string"))
+              ' "$work/check-$index/model.json" > /dev/null
+            fi
           done < "$work/sources"
           echo "Verified $target SDK and checked $index package source entries."

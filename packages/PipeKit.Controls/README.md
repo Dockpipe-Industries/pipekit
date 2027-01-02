@@ -58,3 +58,12 @@ generated palette the stylesheet falls back to browser system colors.
 The styles require no assets or client runtime. Desktop hosts provide the
 graphics surface, input and font APIs. Hybrid rendering, screen reader
 qualification, IME and mobile platform integration remain open.
+
+## Theme preference
+
+Use `PipeKit.Controls.ThemePreference` for settings and component APIs.
+`System` follows the host. `Light` and `Dark` request a fixed appearance.
+Keep the requested preference when the host appearance changes.
+Use `Filament.Styles(ThemePreference.System)` for the HTML rules.
+`Filament.ParsePreference` validates stored text. The existing
+`Filament.Select` also accepts text and preserves cancellation.

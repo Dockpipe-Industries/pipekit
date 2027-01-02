@@ -37,20 +37,45 @@ public Class Filament {
         return ":root{" + Light() + "}@media(prefers-color-scheme:dark){:root{" + Dark() + "}}" + Controls();
     }
 
-    /// <summary>Select the page theme for a user preference.</summary>
+    /// <summary>Render a preference already validated by the application.</summary>
+    /// <param name="preference">Requested appearance, including system preference.</param>
+    /// <returns>The form stylesheet for the selected policy.</returns>
+    public static pure string Styles(ThemePreference preference) {
+        switch (preference) {
+            case ThemePreference.System:
+                return Automatic();
+            case ThemePreference.Light:
+                return ":root{" + Light() + "}" + Controls();
+            case ThemePreference.Dark:
+                return ":root{" + Dark() + "}" + Controls();
+        }
+    }
+
+    /// <summary>Decode a persisted preference at the application boundary.</summary>
+    /// <param name="value">Case-sensitive wire value.</param>
+    /// <returns>The typed preference or an unsupported preference error.</returns>
+    public static Result<ThemePreference,string> ParsePreference(string value) {
+        if (value == "system")
+            return Result<ThemePreference,string>.Success(ThemePreference.System);
+
+        if (value == "light")
+            return Result<ThemePreference,string>.Success(ThemePreference.Light);
+
+        if (value == "dark")
+            return Result<ThemePreference,string>.Success(ThemePreference.Dark);
+
+        return Result<ThemePreference,string>.Failure("unsupported theme preference");
+    }
+
+    /// <summary>Accept a legacy text preference and render it after validation.</summary>
     /// <param name="preference">One of system, light or dark.</param>
     /// <param name="token">Cancellation requested before rendering.</param>
     /// <returns>Stylesheet content, cancellation or an unsupported preference error.</returns>
     public static Result<string,string> Select(string preference, CancellationToken token) {
         if (token.IsCancellationRequested)
             return Result<string,string>.Cancelled("theme selection cancelled");
-        if (preference == "system")
-            return Result<string,string>.Success(Automatic());
-        if (preference == "light")
-            return Result<string,string>.Success(":root{" + Light() + "}" + Controls());
-        if (preference == "dark")
-            return Result<string,string>.Success(":root{" + Dark() + "}" + Controls());
 
-        return Result<string,string>.Failure("unsupported theme preference");
+        var theme = try ParsePreference(preference);
+        return Result<string,string>.Success(Styles(theme));
     }
 }
