@@ -140,3 +140,12 @@ Import `PipeKit.Controls` to use the development-only `CanvasAxis` and
 and [canvas contract](../../docs/features/canvas.md). These are additive
 unreleased APIs. Keep existing releases immutable and assign the next source
 version before publishing. Do not upgrade an existing lock to a local graph.
+
+## Theme preference
+
+Use `PipeKit.Controls.ThemePreference` for settings and component APIs.
+`System` follows the host. `Light` and `Dark` request a fixed appearance.
+Keep the requested preference when the host appearance changes.
+Use `Filament.Styles(ThemePreference.System)` for the HTML rules.
+`Filament.ParsePreference` validates stored text. The existing
+`Filament.Select` also accepts text and preserves cancellation.
