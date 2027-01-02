@@ -41,14 +41,13 @@ public Class Filament {
     /// <param name="preference">Requested appearance, including system preference.</param>
     /// <returns>The form stylesheet for the selected policy.</returns>
     public static pure string Styles(ThemePreference preference) {
-        switch (preference) {
-            case ThemePreference.System:
-                return Automatic();
-            case ThemePreference.Light:
-                return ":root{" + Light() + "}" + Controls();
-            case ThemePreference.Dark:
-                return ":root{" + Dark() + "}" + Controls();
-        }
+        if (preference == ThemePreference.Light)
+            return ":root{" + Light() + "}" + Controls();
+
+        if (preference == ThemePreference.Dark)
+            return ":root{" + Dark() + "}" + Controls();
+
+        return Automatic();
     }
 
     /// <summary>Decode a persisted preference at the application boundary.</summary>
