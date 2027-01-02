@@ -50,6 +50,7 @@ public Class Filament {
             return Result<string,string>.Success(":root{" + Light() + "}" + Controls());
         if (preference == "dark")
             return Result<string,string>.Success(":root{" + Dark() + "}" + Controls());
+
         return Result<string,string>.Failure("unsupported theme preference");
     }
 }

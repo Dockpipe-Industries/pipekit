@@ -4,7 +4,15 @@ module PipeKit.Desktop;
 extern C {
     include "KitCanvas.h";
     opaque KitCanvas;
-    void KitBox(Ptr<KitCanvas> canvas, float x, float y, float width, float height, float radius, cint ink, float opacity);
+
+    void KitBox(Ptr<KitCanvas> canvas,
+        float x,
+        float y,
+        float width,
+        float height,
+        float radius,
+        cint ink,
+        float opacity);
     void KitText(Ptr<KitCanvas> canvas, cint slot, float left, float right, cint ink, cint bold);
 }
 
@@ -13,10 +21,12 @@ public Class Heatmap {
     public static cint Render(Ptr<KitCanvas> canvas, float width, float height, float fraction) {
         if (fraction < 0.0 || fraction > 1.0 || width < 12.0 || height < 8.0)
             return 2;
-        float available = width - 12.0;
-        KitBox(canvas, 4.0, 4.0, available, height - 8.0, 5.0, 2, 0.04 + fraction * 0.16);
-        KitBox(canvas, 5.0, height - 6.0, available * fraction, 2.0, 1.0, 2, 0.85);
+
+        float barWidth = width - 12.0;
+        KitBox(canvas, 4.0, 4.0, barWidth, height - 8.0, 5.0, 2, 0.04 + fraction * 0.16);
+        KitBox(canvas, 5.0, height - 6.0, barWidth * fraction, 2.0, 1.0, 2, 0.85);
         KitText(canvas, 0, 10.0, width - 8.0, 1, 0);
+
         return 0;
     }
 }

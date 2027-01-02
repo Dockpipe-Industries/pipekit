@@ -21,6 +21,7 @@ public Class CanvasAxis {
         pitch = size;
         span = viewport;
         ScrollTo(offset);
+
         return true;
     }
 
@@ -28,6 +29,7 @@ public Class CanvasAxis {
     public void ScrollTo(int position) {
         offset = position;
         int maximum = count * pitch - span;
+
         if (offset > maximum)
             offset = maximum;
         if (offset < 0)
@@ -44,9 +46,11 @@ public Class CanvasAxis {
     public int End() {
         if (span == 0)
             return First();
+
         int endIndex = (offset + span + pitch - 1) / pitch;
         if (endIndex > count)
             return count;
+
         return endIndex;
     }
 
@@ -56,6 +60,7 @@ public Class CanvasAxis {
     public bool Pan(int delta) {
         if (delta < -65536 || delta > 65536)
             return false;
+
         ScrollTo(offset + delta);
         return true;
     }
@@ -64,9 +69,11 @@ public Class CanvasAxis {
     public int Hit(int pixel) {
         if (pixel < 0 || pixel >= span)
             return -1;
+
         int index = (offset + pixel) / pitch;
         if (index >= count)
             return -1;
+
         return index;
     }
 
@@ -74,6 +81,7 @@ public Class CanvasAxis {
     public int LeadingEdge(int index) {
         if (index < First() || index >= End())
             return -1024;
+
         return index * pitch - offset;
     }
 
@@ -89,11 +97,14 @@ public Class CanvasAxis {
         // Splitting whole cells from the remainder bounds the product at high zoom.
         int within = offset + anchor - cell * pitch;
         int scaled = (within * size + pitch / 2) / pitch;
+
         if (scaled >= size)
             scaled = size - 1;
+
         int position = cell * size + scaled;
         pitch = size;
         ScrollTo(position - anchor);
+
         return true;
     }
 
@@ -101,11 +112,13 @@ public Class CanvasAxis {
     public bool Reveal(int index) {
         if (index < 0 || index >= count || span == 0)
             return false;
+
         int start = index * pitch;
         if (start < offset || pitch > span)
             ScrollTo(start);
         else if (start + pitch > offset + span)
             ScrollTo(start + pitch - span);
+
         return true;
     }
 
@@ -116,9 +129,11 @@ public Class CanvasAxis {
     public int Snap(int pixel, int interval) {
         if (interval < 1 || interval > 65536 || Hit(pixel) < 0)
             return -1;
+
         int line = (offset + pixel + interval / 2) / interval * interval;
         if (line > count * pitch)
             return count * pitch;
+
         return line;
     }
 
@@ -129,6 +144,7 @@ public Class CanvasAxis {
     public static int DeviceEdge(int pixel, int percent) {
         if (pixel < 0 || pixel > 65536 || percent < 25 || percent > 800)
             return -1;
+
         return (pixel * percent + 50) / 100;
     }
 }

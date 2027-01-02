@@ -4,45 +4,81 @@ module PipeKit.Desktop;
 extern C {
     include "KitCanvas.h";
     opaque KitCanvas;
-    void KitBox(Ptr<KitCanvas> canvas, float x, float y, float width, float height, float radius, cint ink, float opacity);
-    void KitCaption(Ptr<KitCanvas> canvas, cint slot, float left, float top, float width, cint size, cint face, cint ink, cint center);
+
+    void KitBox(Ptr<KitCanvas> canvas,
+        float x,
+        float y,
+        float width,
+        float height,
+        float radius,
+        cint ink,
+        float opacity);
+    void KitCaption(Ptr<KitCanvas> canvas,
+        cint slot,
+        float left,
+        float top,
+        float width,
+        cint size,
+        cint face,
+        cint ink,
+        cint center);
     void KitMark(Ptr<KitCanvas> canvas, cint x, cint y, cint mark, cint hover, cint selected);
 }
 
 public Class GridBand {
     /// <summary>Paint the visible grid header, column, striped row, data cell, scrollbar thumb or empty state.</summary>
-    public static cint Render(Ptr<KitCanvas> canvas, float width, float height, cint part,
-        cint list, cint alternate, cint mark, cint hover, cint selected) {
-        if (part == 0) {
+    public static cint Render(Ptr<KitCanvas> canvas,
+        float width,
+        float height,
+        cint part,
+        cint list,
+        cint alternate,
+        cint mark,
+        cint hover,
+        cint selected) {
+        cint background = 0;
+        cint columnHeader = 1;
+        cint rowBand = 2;
+        cint dataCell = 3;
+        cint scrollThumb = 4;
+        cint emptyState = 5;
+
+        if (part == background) {
             KitBox(canvas, 0.0, 0.0, width, height, 0.0, 20, 1.0);
             KitBox(canvas, 0.0, 0.0, width, 38.0, 0.0, 21, 1.0);
+
             if (list != 0)
                 KitCaption(canvas, 0, 12.0, 12.0, width - 24.0, 13, 1, 4, 0);
-        } else if (part == 1) {
+        } else if (part == columnHeader) {
             KitCaption(canvas, 0, 0.0, 12.0, width, 12, 0, 4, 1);
-        } else if (part == 2) {
+        } else if (part == rowBand) {
             if (alternate == 0)
                 KitBox(canvas, 0.0, 0.0, width, height, 0.0, 21, 1.0);
             KitBox(canvas, 0.0, height - 1.0, width, 1.0, 0.0, 22, 1.0);
+
             if (list == 0)
                 KitCaption(canvas, 0, 12.0, 10.0, 109.0, 12, 1, 23, 0);
-        } else if (part == 3) {
+        } else if (part == dataCell) {
             if (list != 0) {
                 if (hover != 0 || selected != 0)
                     KitBox(canvas, 0.0, 0.0, width, height, 0.0, 3, 0.13);
+
                 KitCaption(canvas, 0, 58.0, 10.0, 125.0, 13, 0, 4, 0);
                 KitCaption(canvas, 1, 190.0, 10.0, width - 194.0, 13, 1, 1, 0);
             }
+
             if (mark < 0) {
                 KitBox(canvas, 11.0, 16.0, 9.0, 2.0, 1.0, 5, 1.0);
                 return 0;
             }
+
             KitMark(canvas, 3, 5, mark, hover, selected);
-        } else if (part == 4) {
+        } else if (part == scrollThumb) {
             KitBox(canvas, 0.0, 0.0, width, height, 2.0, 24, 1.0);
-        } else if (part == 5) {
+        } else if (part == emptyState) {
             KitCaption(canvas, 0, 0.0, 12.0, width, 14, 0, 4, 1);
         }
+
         return 0;
     }
 }

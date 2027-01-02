@@ -33,6 +33,7 @@ public Class CanvasGesture {
         currentColumn = column;
         currentRow = row;
         extend = additive;
+
         return true;
     }
 
@@ -43,6 +44,7 @@ public Class CanvasGesture {
 
         currentColumn = column;
         currentRow = row;
+
         return true;
     }
 
@@ -50,10 +52,13 @@ public Class CanvasGesture {
     public bool Contains(int column, int row) {
         if (owner < 0)
             return false;
+
         bool horizontal = (originColumn <= column && column <= currentColumn)
             || (currentColumn <= column && column <= originColumn);
+
         bool vertical = (originRow <= row && row <= currentRow)
             || (currentRow <= row && row <= originRow);
+
         return horizontal && vertical;
     }
 
@@ -64,6 +69,7 @@ public Class CanvasGesture {
     public int ColumnsMoved() {
         if (owner < 0)
             return 0;
+
         return currentColumn - originColumn;
     }
 
@@ -71,6 +77,7 @@ public Class CanvasGesture {
     public int RowsMoved() {
         if (owner < 0)
             return 0;
+
         return currentRow - originRow;
     }
 
@@ -80,6 +87,7 @@ public Class CanvasGesture {
     public bool End(int pointer) {
         if (pointer < 0 || pointer != owner)
             return false;
+
         owner = -1;
         return true;
     }
