@@ -89,6 +89,11 @@ jobs:
             if [[ "$path" == "$entry" ]]; then
               continue
             fi
+            # Direct interop entries need objectc from a newer release.
+            # They are translated in the dedicated SDK step below.
+            if [[ "$root" == packages/PipeKit.Controls && "$entry" == Desktop/*.pipe ]]; then
+              continue
+            fi
             index=$((index + 1))
             "$sdk/bin/pipelang-sdk-tool" model-bindings \
               --sdk-prefix "$sdk" --sdk-manifest "$manifest" --sdk-manifest-sha256 "$digest" \
@@ -112,4 +117,22 @@ jobs:
               ' "$work/check-$index/model.json" > /dev/null
             fi
           done < "$work/sources"
-          echo "Verified $target SDK and checked $index package source entries."
+          echo "Verified $target SDK and checked $index model entries."
+
+      - name: Translate every desktop entry with the direct interop SDK
+        if: inputs.runner == 'ubuntu-24.04'
+        run: |
+          set -euo pipefail
+          output=$(mktemp -d "$RUNNER_TEMP/controls.XXXXXXXX")
+          base=https://github.com/Dockpipe-Industries/pipelang/releases/download/sdk-dev-609e5fa16998c6a57675cdeb1cd05e7b8aab96f6
+          curl -fsSL --retry 3 "$base/pipelang-sdk-linux-x64.tar.gz" -o "$output/sdk.tar.gz"
+          echo "9059677cb30ede3c180b3a18ef467e9816daef6b5724dfa1c589d9d5b6c9df83  $output/sdk.tar.gz" | sha256sum -c -
+          tar -xzf "$output/sdk.tar.gz" -C "$output" sdk
+          for file in packages/PipeKit.Controls/src/Desktop/*.pipe; do
+            control=$(basename "$file" .pipe)
+            "$output/sdk/share/pipelang-model/native-application/pipelang-objectc" \
+              --source "$PWD/$file" --entry "PipeKit.Desktop.$control.Render" \
+              --target linux-x64 --c-interop-emit-cxx --c-interop-symbol "kit_$control" \
+              --profile release --output "$output/$control.cpp"
+            test -s "$output/$control.cpp"
+          done

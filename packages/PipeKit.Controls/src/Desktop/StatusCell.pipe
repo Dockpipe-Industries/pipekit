@@ -1,0 +1,78 @@
+// Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+module PipeKit.Desktop;
+
+extern C {
+    include "KitCanvas.h";
+    opaque KitCanvas;
+
+    void KitBox(Ptr<KitCanvas> canvas,
+        float x,
+        float y,
+        float width,
+        float height,
+        float radius,
+        cint ink,
+        float opacity);
+    void KitLine(Ptr<KitCanvas> canvas,
+        float x,
+        float y,
+        float right,
+        float bottom,
+        float weight,
+        cint ink);
+}
+
+public Class StatusCell {
+    /// <summary>Draw a compact status glyph. Marks are dot, check, cross, dash, clock and diamond.</summary>
+    public static cint Render(Ptr<KitCanvas> canvas, cint mark, cint hovered, cint selected) {
+        cint dot = 0;
+        cint check = 1;
+        cint cross = 2;
+        cint dash = 3;
+        cint clock = 4;
+        cint diamond = 5;
+
+        if (mark < dot || mark > diamond)
+            return 2;
+        if (selected != 0)
+            KitBox(canvas, 0.0, 0.0, 24.0, 24.0, 7.0, 1, 1.0);
+        else if (hovered != 0)
+            KitBox(canvas, 0.0, 0.0, 24.0, 24.0, 7.0, 1, 0.58);
+
+        KitBox(canvas, 1.5, 1.5, 21.0, 21.0, 5.5, 0, 1.0);
+        KitBox(canvas, 2.0, 2.0, 20.0, 20.0, 5.0, 2, 0.75);
+        KitBox(canvas, 3.0, 3.0, 18.0, 18.0, 4.0, 0, 1.0);
+        KitBox(canvas, 3.0, 3.0, 18.0, 18.0, 4.0, 2, 0.22);
+
+        if (mark == dot)
+            KitBox(canvas, 9.0, 9.0, 6.0, 6.0, 3.0, 2, 1.0);
+
+        if (mark == check) {
+            KitLine(canvas, 7.0, 12.0, 11.0, 16.0, 1.8, 2);
+            KitLine(canvas, 11.0, 16.0, 17.0, 9.0, 1.8, 2);
+        }
+
+        if (mark == cross) {
+            KitBox(canvas, 2.0, 2.0, 20.0, 20.0, 5.0, 2, 1.0);
+            KitLine(canvas, 8.0, 8.0, 16.0, 16.0, 2.0, 0);
+            KitLine(canvas, 16.0, 8.0, 8.0, 16.0, 2.0, 0);
+        }
+
+        if (mark == dash)
+            KitLine(canvas, 7.0, 12.0, 17.0, 12.0, 2.0, 2);
+
+        if (mark == clock) {
+            KitLine(canvas, 12.0, 7.0, 12.0, 12.0, 1.8, 2);
+            KitLine(canvas, 12.0, 12.0, 16.0, 14.0, 1.8, 2);
+        }
+
+        if (mark == diamond) {
+            KitLine(canvas, 12.0, 6.0, 18.0, 12.0, 1.6, 2);
+            KitLine(canvas, 18.0, 12.0, 12.0, 18.0, 1.6, 2);
+            KitLine(canvas, 12.0, 18.0, 6.0, 12.0, 1.6, 2);
+            KitLine(canvas, 6.0, 12.0, 12.0, 6.0, 1.6, 2);
+        }
+
+        return 0;
+    }
+}

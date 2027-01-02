@@ -1,0 +1,63 @@
+// Copyright PipeKit contributors. SPDX-License-Identifier: Apache-2.0
+module PipeKit.Desktop;
+
+extern C {
+    include "KitCanvas.h";
+    opaque KitCanvas;
+
+    cint KitMetric(Ptr<KitCanvas> canvas, cint row, cint column);
+    void KitEmit(Ptr<KitCanvas> canvas, cint row, cint kind);
+}
+
+public Class DiffViewer {
+    /// <summary>Emit changed lines, resynchronizing a single insertion or deletion. Kind 1 removes and 2 adds.</summary>
+    public static cint Render(Ptr<KitCanvas> canvas, cint before, cint after) {
+        if (before < 0 || after < 0)
+            return 2;
+
+        cint removedLine = 1;
+        cint addedLine = 2;
+
+        cint beforeIndex = 0;
+        cint afterIndex = 0;
+
+        while (beforeIndex < before && afterIndex < after) {
+            cint linesMatch = KitMetric(canvas, beforeIndex, afterIndex);
+            if (linesMatch != 0) {
+                beforeIndex = beforeIndex + 1;
+                afterIndex = afterIndex + 1;
+            } else {
+                // Prefer a removal if either edit could resynchronize the lines.
+                cint matchesAfterRemoval = 0;
+                cint matchesAfterInsertion = 0;
+
+                if (beforeIndex + 1 < before)
+                    matchesAfterRemoval = KitMetric(canvas, beforeIndex + 1, afterIndex);
+                if (afterIndex + 1 < after)
+                    matchesAfterInsertion = KitMetric(canvas, beforeIndex, afterIndex + 1);
+
+                if (matchesAfterInsertion == 0 || matchesAfterRemoval != 0) {
+                    KitEmit(canvas, beforeIndex, removedLine);
+                    beforeIndex = beforeIndex + 1;
+                }
+
+                if (matchesAfterRemoval == 0) {
+                    KitEmit(canvas, afterIndex, addedLine);
+                    afterIndex = afterIndex + 1;
+                }
+            }
+        }
+
+        while (beforeIndex < before) {
+            KitEmit(canvas, beforeIndex, removedLine);
+            beforeIndex = beforeIndex + 1;
+        }
+
+        while (afterIndex < after) {
+            KitEmit(canvas, afterIndex, addedLine);
+            afterIndex = afterIndex + 1;
+        }
+
+        return 0;
+    }
+}
