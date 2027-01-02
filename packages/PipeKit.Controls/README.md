@@ -119,3 +119,12 @@ An empty viewport visits no cells. Minimum scrollbar sizes are clamped to
 the available track, including when only a single logical pixel is visible.
 A negative mark means missing status. List captions and selection remain
 visible for those rows.
+
+## Theme preference
+
+Use `PipeKit.Controls.ThemePreference` for settings and component APIs.
+`System` follows the host. `Light` and `Dark` request a fixed appearance.
+Keep the requested preference when the host appearance changes.
+Use `Filament.Styles(ThemePreference.System)` for the HTML rules.
+`Filament.ParsePreference` validates stored text. The existing
+`Filament.Select` also accepts text and preserves cancellation.
